@@ -70,9 +70,12 @@ function getAthleteIdentityKey(a: Athlete): string {
 }
 
 function inferGenderFromCategory(category?: string): "male" | "female" | "unknown" {
-  const cat = String(category || "").toLowerCase();
-  if (/\bnữ\b/.test(cat) || /\bfemale\b/.test(cat)) return "female";
-  if (/\bnam\b/.test(cat) || /\bmale\b/.test(cat)) return "male";
+  const cat = String(category || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  if (/(^|[^a-z])nu([^a-z]|$)/.test(cat) || /\bfemale\b/.test(cat)) return "female";
+  if (/(^|[^a-z])nam([^a-z]|$)/.test(cat) || /\bmale\b/.test(cat)) return "male";
   return "unknown";
 }
 
