@@ -139,6 +139,9 @@ export function AdminBtcDashboard({
   // Fee settings & payment status (persisted in localStorage per event)
   const [feeSettings, setFeeSettings] = useState<FeeSettings>(() => readStoredFees(initialEventKey));
   const [paidClubs, setPaidClubs] = useState<Record<string, boolean>>(() => readStoredPaid(initialEventKey));
+  const [paymentOverrides, setPaymentOverrides] = useState<Record<string, Record<string, boolean>>>({});
+  const [updatingPaymentClub, setUpdatingPaymentClub] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const isBtcOrAdmin = session?.role === "btc" || session?.role === "admin";
   const isLockedToAssignedEvent = session?.role === "btc" && Boolean(session?.tournamentId);
@@ -151,8 +154,10 @@ export function AdminBtcDashboard({
 
   const eventStorageKey = selectedEvent?.slug || "default";
   const syncedStatistics = selectedEvent ? statisticsByEvent[selectedEvent.slug] : null;
-  const isClubPaid = (clubName: string, syncedValue?: boolean) =>
-    syncedStatistics ? Boolean(syncedValue) : Boolean(paidClubs[clubName]);
+  const isClubPaid = (clubName: string, syncedValue?: boolean) => {
+    const override = selectedEvent ? paymentOverrides[selectedEvent.slug]?.[clubName] : undefined;
+    return typeof override === "boolean" ? override : syncedStatistics ? Boolean(syncedValue) : Boolean(paidClubs[clubName]);
+  };
 
   const updateFeeSettings = (patch: Partial<FeeSettings>) => {
     setFeeSettings((prev) => {
@@ -176,6 +181,29 @@ export function AdminBtcDashboard({
       }
       return next;
     });
+  };
+
+  const updateCloudPaymentStatus = async (clubName: string, isPaid: boolean) => {
+    if (!selectedEvent || !isBtcOrAdmin || updatingPaymentClub) return;
+    setPaymentError(null);
+    setUpdatingPaymentClub(clubName);
+    try {
+      const response = await fetch("/api/admin/btc/fees/payment", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventSlug: selectedEvent.slug, club: clubName, isPaid }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Không thể cập nhật tình trạng lệ phí.");
+      setPaymentOverrides((current) => ({
+        ...current,
+        [selectedEvent.slug]: { ...(current[selectedEvent.slug] || {}), [clubName]: isPaid },
+      }));
+    } catch (error) {
+      setPaymentError(error instanceof Error ? error.message : "Không thể cập nhật tình trạng lệ phí.");
+    } finally {
+      setUpdatingPaymentClub(null);
+    }
   };
 
   const allMatches = useMemo(() => dedupeMatches(schedule, results), [schedule, results]);
@@ -1118,6 +1146,7 @@ export function AdminBtcDashboard({
                 📄 Xuất PDF Lệ phí
               </button>
             </div>
+            {paymentError ? <p role="alert" className="btc-inline-error">{paymentError}</p> : null}
 
             <div className="btc-fee-settings-grid">
               <label className="btc-fee-field">
@@ -1210,11 +1239,11 @@ export function AdminBtcDashboard({
                             <button
                               type="button"
                               className={`btc-paid-pill ${isPaid ? "is-paid" : "is-unpaid"}`}
-                              onClick={() => !syncedStatistics && toggleClubPaid(r.club)}
-                              disabled={Boolean(syncedStatistics)}
-                              title={syncedStatistics ? "Trạng thái thu được đồng bộ từ K-SPORT Desktop" : undefined}
+                              onClick={() => syncedStatistics ? updateCloudPaymentStatus(r.club, !isPaid) : toggleClubPaid(r.club)}
+                              disabled={updatingPaymentClub === r.club || !isBtcOrAdmin}
+                              title={syncedStatistics ? "Bấm để cập nhật trạng thái chung cho tất cả BTC" : undefined}
                             >
-                              {isPaid ? "✓ Đã đóng" : "Chưa đóng"}
+                              {updatingPaymentClub === r.club ? "Đang lưu…" : isPaid ? "✓ Đã đóng" : "Chưa đóng"}
                             </button>
                           </td>
                         </tr>
