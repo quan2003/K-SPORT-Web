@@ -351,7 +351,7 @@ async function getCollection<T>(apiPath: string, revalidate = 60, allowMissing =
   return [];
 }
 
-async function fetchRecordFromNetwork<T>(cache: PublicDataCacheState, apiPath: string): Promise<T | null> {
+async function fetchRecordFromNetwork<T>(cache: PublicDataCacheState, apiPath: string, forceFresh = false): Promise<T | null> {
   if (cache.networkDownUntil > Date.now()) return null;
   const inFlightKey = `record:${apiPath}`;
   const active = cache.inFlight.get(inFlightKey);
@@ -366,7 +366,7 @@ async function fetchRecordFromNetwork<T>(cache: PublicDataCacheState, apiPath: s
       try {
         const response = await fetch(`${baseUrl}${apiPath}`, {
           headers: requestHeaders(),
-          next: { revalidate: 60, internal: true } as NextFetchRequestConfig,
+          ...(forceFresh ? { cache: "no-store" as const } : { next: { revalidate: 60, internal: true } as NextFetchRequestConfig }),
           signal: AbortSignal.timeout(timeoutMs),
         });
         if (response.status === 404) return null;
@@ -450,8 +450,15 @@ export const getEvent = async (slug: string) => {
   return null;
 };
 
-export const getOrganizerStatistics = async (slug: string) =>
-  getRecord<OrganizerStatistics>(`/events/${encodeURIComponent(slug)}/statistics`);
+export const getOrganizerStatistics = async (slug: string) => {
+  if (!apiBaseUrl) return null;
+  const apiPath = `/events/${encodeURIComponent(slug)}/statistics`;
+  const cache = getCacheState();
+  // BTC payment status is an operational value. Do not serve an in-memory or
+  // Next fetch-cache copy after a user has just changed it.
+  cache.records.delete(apiPath);
+  return fetchRecordFromNetwork<OrganizerStatistics>(cache, apiPath, true);
+};
 
 export const getSchedule = async () => {
   const list = await getCollection<Match>("/schedule", 15);
