@@ -174,27 +174,24 @@ export function AdminBtcDashboard({
 
   const eventMatches = useMemo(() => {
     if (!selectedEvent) return allMatches;
-    const filtered = allMatches.filter(
+    return allMatches.filter(
       (m) => m.eventSlug === selectedEvent.slug || m.eventName === selectedEvent.name,
     );
-    return filtered.length > 0 || events.length > 1 ? filtered : allMatches;
-  }, [allMatches, selectedEvent, events.length]);
+  }, [allMatches, selectedEvent]);
 
   const eventAthletes = useMemo(() => {
     if (!selectedEvent) return athletes;
-    const filtered = athletes.filter(
+    return athletes.filter(
       (a) => a.eventSlug === selectedEvent.slug || a.eventId === selectedEvent.slug,
     );
-    return filtered.length > 0 || events.length > 1 ? filtered : athletes;
-  }, [athletes, selectedEvent, events.length]);
+  }, [athletes, selectedEvent]);
 
   const eventRanking = useMemo(() => {
     if (!selectedEvent) return ranking;
-    const filtered = ranking.filter(
+    return ranking.filter(
       (r) => r.eventSlug === selectedEvent.slug || r.eventName === selectedEvent.name,
     );
-    return filtered.length > 0 || events.length > 1 ? filtered : ranking;
-  }, [ranking, selectedEvent, events.length]);
+  }, [ranking, selectedEvent]);
 
   // Unique athletes & Delegation summary by club
   const { uniqueAthletesCount, clubNames, delegationRows, delegationTotals } = useMemo(() => {
@@ -552,7 +549,7 @@ export function AdminBtcDashboard({
   const progressPct =
     eventMatches.length > 0 ? Math.round((completedMatchesCount / eventMatches.length) * 1000) / 10 : 0;
 
-  const clubCount = clubNames.length > 0 ? clubNames.length : clubs.length;
+  const clubCount = selectedEvent ? clubNames.length : clubs.length;
   const categoriesCount =
     selectedEvent?.categories.length || new Set(eventMatches.map((m) => m.category)).size;
   const tournamentTitle = selectedEvent?.name || "Giải đấu K-SPORT";
