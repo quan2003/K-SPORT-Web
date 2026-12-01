@@ -19789,3 +19789,140 @@ button.wkf-auth-google-quick-btn-real svg {
   color: #64748b;
   font-weight: 600;
 }
+
+.btc-badge-maker-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.58fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.btc-badge-controls {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.btc-badge-controls label:not(.btc-badge-upload) {
+  display: grid;
+  gap: 7px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.btc-badge-controls select,
+.btc-badge-controls input[type="text"] {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  padding: 8px 11px;
+}
+
+.btc-badge-controls small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.btc-badge-role {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.btc-badge-role legend { grid-column: 1 / -1; width: 100%; margin-bottom: 2px; color: var(--ink); font-size: 16px; font-weight: 800; }
+.btc-badge-controls .btc-badge-role label { display: flex; gap: 9px; align-items: center; min-height: 46px; padding: 0 13px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-weight: 700; cursor: pointer; }
+.btc-badge-controls .btc-badge-role label:has(input:checked) { border-color: var(--red); background: #fff5f6; color: #9f1239; }
+.btc-badge-role input { accent-color: var(--red); }
+
+.btc-badge-upload {
+  display: grid;
+  gap: 7px;
+  min-height: 88px;
+  padding: 16px 17px;
+  border: 1px dashed #94a3b8;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btc-badge-upload input { max-width: 100%; font: inherit; font-weight: 400; }
+
+.btc-badge-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+.btc-badge-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.btc-badge-button span { font-size: 18px; line-height: 1; }
+.btc-badge-button.is-primary { border-color: var(--red); background: var(--red); color: #fff; }
+.btc-badge-button.is-archive { border-color: #075985; background: #075985; color: #fff; }
+.btc-badge-button:disabled { cursor: wait; opacity: .65; }
+.btc-badge-button:hover:not(:disabled) { transform: translateY(-1px); }
+.btc-badge-button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.btc-badge-export-note { margin: -8px 0 0; color: var(--muted); font-size: 13px; }
+
+.btc-badge-preview {
+  min-height: 250px;
+  position: sticky;
+  top: 18px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: #f1f5f9;
+  text-align: center;
+}
+
+.btc-badge-preview-heading { display: grid; gap: 3px; margin-bottom: 14px; color: var(--ink); font-weight: 800; text-align: left; }
+.btc-badge-preview-heading small { color: var(--muted); font-weight: 400; }
+.btc-badge-preview img { display: block; width: min(100%, 330px); height: auto; margin: 0 auto; }
+.btc-badge-preview p { margin: 0; color: var(--muted); }
+.btc-badge-preview strong { color: var(--ink); }
+
+.btc-badge-appearance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 0.72fr);
+  gap: 14px 18px;
+  padding: 20px;
+  border-left: 3px solid var(--red);
+  background: #f1f5f9;
+}
+
+.btc-badge-appearance > div { grid-column: 1 / -1; }
+.btc-badge-appearance h4 { margin: 0; color: var(--ink); font-size: 16px; }
+.btc-badge-appearance p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.btc-badge-appearance label { display: grid; gap: 8px; color: var(--ink); font-weight: 700; }
+.btc-badge-color-control { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 6px 9px; border: 1px solid var(--line); background: #fff; }
+.btc-badge-color-control input[type="color"] { width: 34px; height: 30px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.btc-badge-color-control output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.btc-badge-appearance input[type="range"] { width: 100%; accent-color: var(--red); }
+.btc-text-reset { justify-self: start; min-height: 38px; padding: 7px 11px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .btc-badge-maker-grid { grid-template-columns: 1fr; }
+  .btc-badge-preview { position: static; min-height: 0; }
+  .btc-badge-actions { grid-template-columns: 1fr; }
+  .btc-badge-appearance { grid-template-columns: 1fr; }
+  .btc-badge-role { grid-template-columns: 1fr; }
+}

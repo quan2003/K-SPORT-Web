@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PublicSession } from "@/lib/auth";
@@ -14,7 +14,11 @@ type BtcTab =
   | "by-category"
   | "medals"
   | "overview"
-  | "tatami";
+  | "tatami"
+  | "badges";
+
+type BadgeRole = "athlete" | "coach";
+type BadgeTemplate = { source: string; width: number; height: number };
 
 interface AdminBtcDashboardProps {
   session: PublicSession | null;
@@ -109,6 +113,240 @@ function formatVnd(amount: number): string {
   return new Intl.NumberFormat("vi-VN").format(Math.round(amount || 0));
 }
 
+function loadImage(source: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Không thể đọc ảnh đã chọn."));
+    image.src = source;
+  });
+}
+
+function drawImageCover(context: CanvasRenderingContext2D, image: HTMLImageElement, x: number, y: number, width: number, height: number) {
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const sourceWidth = width / scale;
+  const sourceHeight = height / scale;
+  const sourceX = (image.naturalWidth - sourceWidth) / 2;
+  const sourceY = (image.naturalHeight - sourceHeight) / 2;
+  context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
+}
+
+async function renderBadgePreview(
+  template: BadgeTemplate,
+  portraitSource: string,
+  person: { name: string; club: string },
+  textColor: string,
+  textScale: number,
+  textAlign: CanvasTextAlign,
+  offsetX: number,
+  offsetY: number,
+  lineGap: number,
+): Promise<string> {
+  const [background, portrait] = await Promise.all([
+    loadImage(template.source),
+    portraitSource ? loadImage(portraitSource) : Promise.resolve(null),
+  ]);
+  const canvas = document.createElement("canvas");
+  canvas.width = template.width || background.naturalWidth;
+  canvas.height = template.height || background.naturalHeight;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Không thể tạo phần xem trước thẻ.");
+  context.drawImage(background, 0, 0, canvas.width, canvas.height);
+  if (portrait) drawImageCover(context, portrait, canvas.width * 0.37, canvas.height * 0.305, canvas.width * 0.265, canvas.height * 0.29);
+
+  const keepBadgePhrasesTogether = (value: string) => value
+    .replace(/Đại học/giu, "Đại học")
+    .replace(/Cao đẳng/giu, "Cao đẳng");
+
+  const writeValue = (value: string, y: number, options: { x: number; width: number; startSize: number; minSize: number; maxLines: number; singleLineY?: number }) => {
+    let size = Math.round(canvas.width * options.startSize * textScale / 100);
+    const getLines = () => {
+      if (options.maxLines === 1) return [value.trim()];
+      const nextLines: string[] = [];
+      let line = "";
+      for (const word of keepBadgePhrasesTogether(value).trim().split(" ")) {
+        const candidate = line ? `${line} ${word}` : word;
+        if (line && context.measureText(candidate).width > canvas.width * options.width) {
+          nextLines.push(line);
+          line = word;
+        } else line = candidate;
+      }
+      if (line) nextLines.push(line);
+      return nextLines;
+    };
+    context.font = `700 ${size}px Barlow, Arial, sans-serif`;
+    let lines = getLines();
+    while ((lines.length > options.maxLines || lines.some((line) => context.measureText(line).width > canvas.width * options.width)) && size > options.minSize) {
+      size -= 2;
+      context.font = `700 ${size}px Barlow, Arial, sans-serif`;
+      lines = getLines();
+    }
+    context.fillStyle = textColor;
+    context.textAlign = textAlign;
+    context.textBaseline = "middle";
+    const lineHeight = Math.round(size * 1.16);
+    const resolvedY = lines.length === 1 && options.singleLineY !== undefined ? options.singleLineY : y;
+    const top = canvas.height * resolvedY - ((lines.length - 1) * lineHeight) / 2;
+    lines.forEach((line, index) => context.fillText(line, canvas.width * options.x, top + index * lineHeight, canvas.width * options.width));
+  };
+  const textX = (textAlign === "left" ? 0.405 : textAlign === "center" ? 0.675 : 0.945) + offsetX / 100;
+  writeValue(person.name, 0.744 + offsetY / 100, { x: textX, width: 0.54, startSize: 0.048, minSize: 0.034, maxLines: 1 });
+  writeValue(person.club, 0.794 + offsetY / 100 + lineGap / 100, { x: textX, width: 0.54, startSize: 0.038, minSize: 0.025, maxLines: 2, singleLineY: 0.782 + offsetY / 100 + lineGap / 100 });
+  return canvas.toDataURL("image/png");
+}
+
+function BadgePreview({ template, portraitSource, person, textColor, textScale, textAlign, offsetX, offsetY, lineGap, label }: {
+  template?: BadgeTemplate;
+  portraitSource: string;
+  person: { name: string; club: string } | null;
+  textColor: string;
+  textScale: number;
+  textAlign: CanvasTextAlign;
+  offsetX: number;
+  offsetY: number;
+  lineGap: number;
+  label: string;
+}) {
+  const [source, setSource] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    if (template && person) {
+      void renderBadgePreview(template, portraitSource, person, textColor, textScale, textAlign, offsetX, offsetY, lineGap).then((nextSource) => {
+        if (!cancelled) setSource(nextSource);
+      }).catch(() => {
+        if (!cancelled) setSource("");
+      });
+    }
+    return () => { cancelled = true; };
+  }, [template, portraitSource, person, textColor, textScale, textAlign, offsetX, offsetY, lineGap]);
+
+  const displaySource = source || template?.source;
+  return displaySource ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={displaySource} alt={`${label} xem trước`} />
+  ) : <p>Tải mẫu thẻ để xem trước thẻ đã điền dữ liệu.</p>;
+}
+
+function dataUrlToBytes(dataUrl: string): Uint8Array {
+  const encoded = dataUrl.slice(dataUrl.indexOf(",") + 1);
+  const binary = window.atob(encoded);
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+}
+
+function joinBytes(parts: Uint8Array[]): Uint8Array {
+  const length = parts.reduce((total, part) => total + part.length, 0);
+  const output = new Uint8Array(length);
+  let offset = 0;
+  for (const part of parts) {
+    output.set(part, offset);
+    offset += part.length;
+  }
+  return output;
+}
+
+function createBadgePdf(cards: HTMLCanvasElement[]): Blob {
+  const encoder = new TextEncoder();
+  const objects: Uint8Array[] = [];
+  const addObject = (content: string | Uint8Array) => {
+    const id = objects.length + 1;
+    const body = typeof content === "string" ? encoder.encode(content) : content;
+    objects.push(joinBytes([encoder.encode(`${id} 0 obj\n`), body, encoder.encode("\nendobj\n")]));
+    return id;
+  };
+
+  const catalogId = addObject("");
+  const pagesId = addObject("");
+  const pageIds: number[] = [];
+
+  for (const card of cards) {
+    const jpeg = dataUrlToBytes(card.toDataURL("image/jpeg", 0.96));
+    const imageId = addObject(joinBytes([
+      encoder.encode(`<< /Type /XObject /Subtype /Image /Width ${card.width} /Height ${card.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`),
+      jpeg,
+      encoder.encode("\nendstream"),
+    ]));
+    const pageWidth = 595;
+    const drawWidth = 244;
+    const drawHeight = Math.round(drawWidth * card.height / card.width);
+    const drawX = Math.round((pageWidth - drawWidth) / 2);
+    const drawY = Math.round((842 - drawHeight) / 2);
+    const stream = `q\n${drawWidth} 0 0 ${drawHeight} ${drawX} ${drawY} cm\n/Badge Do\nQ\n`;
+    const contentId = addObject(`<< /Length ${encoder.encode(stream).length} >>\nstream\n${stream}endstream`);
+    pageIds.push(addObject(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Badge ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`));
+  }
+
+  objects[catalogId - 1] = encoder.encode(`${catalogId} 0 obj\n<< /Type /Catalog /Pages ${pagesId} 0 R >>\nendobj\n`);
+  objects[pagesId - 1] = encoder.encode(`${pagesId} 0 obj\n<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] >>\nendobj\n`);
+  const header = encoder.encode("%PDF-1.4\n% K-SPORT\n");
+  const offsets: number[] = [0];
+  let offset = header.length;
+  for (const object of objects) {
+    offsets.push(offset);
+    offset += object.length;
+  }
+  const xrefOffset = offset;
+  const xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map((item) => `${String(item).padStart(10, "0")} 00000 n \n`).join("")}trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+  const fileBytes = new Uint8Array(joinBytes([header, ...objects, encoder.encode(xref)]));
+  return new Blob([fileBytes.buffer], { type: "application/pdf" });
+}
+
+function zipCrc32(bytes: Uint8Array): number {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function zipUint16(value: number): Uint8Array {
+  return new Uint8Array([value & 0xff, (value >>> 8) & 0xff]);
+}
+
+function zipUint32(value: number): Uint8Array {
+  return new Uint8Array([value & 0xff, (value >>> 8) & 0xff, (value >>> 16) & 0xff, (value >>> 24) & 0xff]);
+}
+
+async function createBadgeZip(files: Array<{ name: string; file: Blob }>): Promise<Blob> {
+  const encoder = new TextEncoder();
+  const entries: Uint8Array[] = [];
+  const centralDirectory: Uint8Array[] = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+
+  for (const item of files) {
+    const name = encoder.encode(item.name);
+    const content = new Uint8Array(await item.file.arrayBuffer());
+    const crc = zipCrc32(content);
+    const localHeader = joinBytes([
+      zipUint32(0x04034b50), zipUint16(20), zipUint16(0x0800), zipUint16(0), zipUint16(dosTime), zipUint16(dosDate),
+      zipUint32(crc), zipUint32(content.length), zipUint32(content.length), zipUint16(name.length), zipUint16(0), name,
+    ]);
+    entries.push(localHeader, content);
+    centralDirectory.push(joinBytes([
+      zipUint32(0x02014b50), zipUint16(20), zipUint16(20), zipUint16(0x0800), zipUint16(0), zipUint16(dosTime), zipUint16(dosDate),
+      zipUint32(crc), zipUint32(content.length), zipUint32(content.length), zipUint16(name.length), zipUint16(0), zipUint16(0),
+      zipUint16(0), zipUint16(0), zipUint32(0), zipUint32(offset), name,
+    ]));
+    offset += localHeader.length + content.length;
+  }
+
+  const central = joinBytes(centralDirectory);
+  const end = joinBytes([
+    zipUint32(0x06054b50), zipUint16(0), zipUint16(0), zipUint16(files.length), zipUint16(files.length),
+    zipUint32(central.length), zipUint32(offset), zipUint16(0),
+  ]);
+  const archive = joinBytes([...entries, central, end]);
+  const stableArchive = new Uint8Array(archive.length);
+  stableArchive.set(archive);
+  return new Blob([stableArchive.buffer], { type: "application/zip" });
+}
+
 export function AdminBtcDashboard({
   session,
   events,
@@ -133,6 +371,20 @@ export function AdminBtcDashboard({
   const [selectedCategories, setSelectedCategories] = useState<Set<string> | null>(null);
   const [medalTypeFilter, setMedalTypeFilter] = useState<"all" | "kata" | "kumite">("all");
   const [medalGenderFilter, setMedalGenderFilter] = useState<"all" | "male" | "female">("all");
+  const [badgeRole, setBadgeRole] = useState<BadgeRole>("athlete");
+  const [badgeTemplates, setBadgeTemplates] = useState<Partial<Record<BadgeRole, BadgeTemplate>>>({});
+  const [badgePortrait, setBadgePortrait] = useState<string>("");
+  const [badgeClub, setBadgeClub] = useState("");
+  const [badgeAthleteKey, setBadgeAthleteKey] = useState("");
+  const [badgeManualName, setBadgeManualName] = useState("");
+  const [badgeError, setBadgeError] = useState<string | null>(null);
+  const [badgeTextColor, setBadgeTextColor] = useState("#b21e2b");
+  const [badgeTextScale, setBadgeTextScale] = useState(100);
+  const [badgeTextAlign, setBadgeTextAlign] = useState<CanvasTextAlign>("left");
+  const [badgeTextOffsetX, setBadgeTextOffsetX] = useState(0);
+  const [badgeTextOffsetY, setBadgeTextOffsetY] = useState(0);
+  const [badgeLineGap, setBadgeLineGap] = useState(1.5);
+  const [badgeExporting, setBadgeExporting] = useState<"club" | "all" | null>(null);
 
   const initialEventKey = events[0]?.slug || "default";
 
@@ -620,6 +872,168 @@ export function AdminBtcDashboard({
     selectedEvent?.categories.length || new Set(eventMatches.map((m) => m.category)).size;
   const tournamentTitle = selectedEvent?.name || "Giải đấu K-SPORT";
 
+  const badgeAthletes = (() => {
+    const entries = new Map<string, { key: string; name: string; club: string }>();
+    for (const athlete of eventAthletes) {
+      const club = athlete.club?.trim() || "Đơn vị tự do";
+      const key = getAthleteIdentityKey(athlete);
+      if (!entries.has(key)) entries.set(key, { key, name: athlete.name, club });
+    }
+    return [...entries.values()].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  })();
+
+  const effectiveBadgeClub = badgeClub || clubNames[0] || "";
+  const badgeCandidates = badgeAthletes.filter((athlete) => athlete.club === effectiveBadgeClub);
+  const currentBadgeAthlete = badgeCandidates.find((athlete) => athlete.key === badgeAthleteKey) || badgeCandidates[0] || null;
+
+  const readBadgeImage = (file: File, onComplete: (source: string) => void) => {
+    if (!file.type.startsWith("image/")) {
+      setBadgeError("Chỉ nhận ảnh PNG, JPG hoặc WebP.");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setBadgeError("Ảnh tối đa 8 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => onComplete(String(reader.result || ""));
+    reader.onerror = () => setBadgeError("Không thể đọc ảnh đã chọn.");
+    reader.readAsDataURL(file);
+  };
+
+  const buildBadgeCanvas = async (person: { name: string; club: string }, role: BadgeRole = badgeRole) => {
+    const template = badgeTemplates[role];
+    if (!template) throw new Error(`Hãy tải mẫu thẻ ${role === "athlete" ? "VĐV" : "HLV"} trước.`);
+    const [background, portrait] = await Promise.all([
+      loadImage(template.source),
+      badgePortrait ? loadImage(badgePortrait) : Promise.resolve(null),
+    ]);
+    const canvas = document.createElement("canvas");
+    canvas.width = template.width || background.naturalWidth;
+    canvas.height = template.height || background.naturalHeight;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Trình duyệt không hỗ trợ tạo thẻ.");
+    context.drawImage(background, 0, 0, canvas.width, canvas.height);
+    if (portrait) {
+      drawImageCover(context, portrait, canvas.width * 0.37, canvas.height * 0.305, canvas.width * 0.265, canvas.height * 0.29);
+    }
+    const keepBadgePhrasesTogether = (value: string) => value
+      .replace(/Đại học/giu, "Đại học")
+      .replace(/Cao đẳng/giu, "Cao đẳng");
+    const writeValue = (value: string, y: number, options: { x: number; width: number; startSize: number; minSize: number; maxLines: number; singleLineY?: number }) => {
+      let size = Math.round(canvas.width * options.startSize * badgeTextScale / 100);
+      let lines = [value];
+      const getLines = () => {
+        if (options.maxLines === 1) return [value.trim()];
+        const words = keepBadgePhrasesTogether(value).trim().split(" ");
+        const nextLines: string[] = [];
+        let line = "";
+        for (const word of words) {
+          const candidate = line ? `${line} ${word}` : word;
+          if (line && context.measureText(candidate).width > canvas.width * options.width) {
+            nextLines.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        }
+        if (line) nextLines.push(line);
+        return nextLines;
+      };
+      context.font = `700 ${size}px Barlow, Arial, sans-serif`;
+      lines = getLines();
+      while ((lines.length > options.maxLines || lines.some((line) => context.measureText(line).width > canvas.width * options.width)) && size > options.minSize) {
+        size -= 2;
+        context.font = `700 ${size}px Barlow, Arial, sans-serif`;
+        lines = getLines();
+      }
+      context.fillStyle = badgeTextColor;
+      context.textAlign = badgeTextAlign;
+      context.textBaseline = "middle";
+      const lineHeight = Math.round(size * 1.16);
+      const resolvedY = lines.length === 1 && options.singleLineY !== undefined ? options.singleLineY : y;
+      const top = canvas.height * resolvedY - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((line, index) => context.fillText(line, canvas.width * options.x, top + index * lineHeight, canvas.width * options.width));
+    };
+    const textX = (badgeTextAlign === "left" ? 0.405 : badgeTextAlign === "center" ? 0.675 : 0.945) + badgeTextOffsetX / 100;
+    writeValue(person.name, 0.744 + badgeTextOffsetY / 100, { x: textX, width: 0.54, startSize: 0.048, minSize: 0.034, maxLines: 1 });
+    writeValue(person.club, 0.794 + badgeTextOffsetY / 100 + badgeLineGap / 100, { x: textX, width: 0.54, startSize: 0.038, minSize: 0.025, maxLines: 2, singleLineY: 0.782 + badgeTextOffsetY / 100 + badgeLineGap / 100 });
+    return canvas;
+  };
+
+  const downloadCurrentBadge = async () => {
+    const name = badgeRole === "athlete" ? currentBadgeAthlete?.name : badgeManualName.trim();
+    const club = effectiveBadgeClub;
+    if (!name || !club) {
+      setBadgeError("Chọn đúng đoàn và VĐV, hoặc nhập họ tên HLV.");
+      return;
+    }
+    try {
+      setBadgeError(null);
+      const canvas = await buildBadgeCanvas({ name, club });
+      const link = document.createElement("a");
+      link.href = canvas.toDataURL("image/png");
+      link.download = `the-${badgeRole === "athlete" ? "vdv" : "hlv"}-${name.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`;
+      link.click();
+    } catch (error) {
+      setBadgeError(error instanceof Error ? error.message : "Không thể xuất thẻ.");
+    }
+  };
+
+  const downloadBlob = (blob: Blob, fileName: string) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2_000);
+  };
+
+  const exportClubBadges = async () => {
+    if (!effectiveBadgeClub) return;
+    const people = badgeRole === "athlete"
+      ? badgeAthletes.filter((athlete) => athlete.club === effectiveBadgeClub)
+      : badgeManualName.trim() ? [{ name: badgeManualName.trim(), club: effectiveBadgeClub }] : [];
+    if (people.length === 0) {
+      setBadgeError("Đoàn này chưa có VĐV đồng bộ hoặc chưa nhập họ tên HLV.");
+      return;
+    }
+    try {
+      setBadgeError(null);
+      setBadgeExporting("club");
+      const cards = await Promise.all(people.map((person) => buildBadgeCanvas(person)));
+      downloadBlob(createBadgePdf(cards), `the-${badgeRole === "athlete" ? "vdv" : "hlv"}-${effectiveBadgeClub.replace(/[^\p{L}\p{N}]+/gu, "-")}.pdf`);
+    } catch (error) {
+      setBadgeError(error instanceof Error ? error.message : "Không thể xuất thẻ theo đoàn.");
+    } finally {
+      setBadgeExporting(null);
+    }
+  };
+
+  const exportAllClubBadges = async () => {
+    if (badgeRole !== "athlete") return;
+    const clubsWithAthletes = clubNames.filter((club) => badgeAthletes.some((athlete) => athlete.club === club));
+    if (clubsWithAthletes.length === 0) {
+      setBadgeError("Chưa có VĐV đồng bộ để xuất thẻ.");
+      return;
+    }
+    try {
+      setBadgeError(null);
+      setBadgeExporting("all");
+      const files: Array<{ name: string; file: Blob }> = [];
+      for (const club of clubsWithAthletes) {
+        const cards = await Promise.all(badgeAthletes.filter((athlete) => athlete.club === club).map((person) => buildBadgeCanvas(person)));
+        files.push({ name: `the-vdv-${club.replace(/[^\p{L}\p{N}]+/gu, "-")}.pdf`, file: createBadgePdf(cards) });
+      }
+      const zip = await createBadgeZip(files);
+      downloadBlob(zip, `the-vdv-tat-ca-clb-${tournamentTitle.replace(/[^\p{L}\p{N}]+/gu, "-")}.zip`);
+    } catch (error) {
+      setBadgeError(error instanceof Error ? error.message : "Không thể xuất toàn bộ thẻ theo CLB.");
+    } finally {
+      setBadgeExporting(null);
+    }
+  };
+
   // ===== PDF EXPORT HANDLERS =====
   const handleExportDelegationPDF = () => {
     const rowsHtml = delegationRows
@@ -1025,6 +1439,15 @@ export function AdminBtcDashboard({
         <button
           type="button"
           role="tab"
+          aria-selected={activeTab === "badges"}
+          className={`btc-tab ${activeTab === "badges" ? "is-active" : ""}`}
+          onClick={() => setActiveTab("badges")}
+        >
+          Thẻ đeo BTC
+        </button>
+        <button
+          type="button"
+          role="tab"
           aria-selected={activeTab === "medals"}
           className={`btc-tab ${activeTab === "medals" ? "is-active" : ""}`}
           onClick={() => setActiveTab("medals")}
@@ -1050,6 +1473,153 @@ export function AdminBtcDashboard({
           🥋 Lịch &amp; Trận ({eventMatches.length})
         </button>
       </div>
+
+      {activeTab === "badges" && (
+        <section className="btc-tab-content" aria-labelledby="badge-maker-title">
+          <div className="btc-section-card btc-badge-maker">
+            <div className="btc-card-header">
+              <div>
+                <h3 id="badge-maker-title">THẺ ĐEO BTC</h3>
+                <p>Chọn đúng dữ liệu đã đồng bộ, tải mẫu thẻ và xuất thẻ theo từng đoàn.</p>
+              </div>
+            </div>
+
+            <div className="btc-badge-maker-grid">
+              <div className="btc-badge-controls">
+                <fieldset className="btc-badge-role" aria-label="Loại thẻ">
+                  <legend>Loại thẻ</legend>
+                  <label><input type="radio" name="badge-role" checked={badgeRole === "athlete"} onChange={() => setBadgeRole("athlete")} /> Vận động viên</label>
+                  <label><input type="radio" name="badge-role" checked={badgeRole === "coach"} onChange={() => setBadgeRole("coach")} /> Huấn luyện viên</label>
+                </fieldset>
+
+                <label className="btc-badge-upload">
+                  <span>Mẫu thẻ {badgeRole === "athlete" ? "VĐV" : "HLV"} *</span>
+                  <input
+                    type="file"
+                    name={`badge-template-${badgeRole}`}
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (!file) return;
+                      readBadgeImage(file, (source) => {
+                        const image = new Image();
+                        image.onload = () => setBadgeTemplates((current) => ({ ...current, [badgeRole]: { source, width: image.naturalWidth, height: image.naturalHeight } }));
+                        image.onerror = () => setBadgeError("Mẫu thẻ không hợp lệ.");
+                        image.src = source;
+                      });
+                    }}
+                  />
+                  <small>Ảnh chỉ dùng trong phiên làm việc này, không tải lên máy chủ.</small>
+                </label>
+
+                <label className="btc-badge-upload">
+                  <span>Ảnh chân dung (tùy chọn)</span>
+                  <input type="file" name="badge-portrait" accept="image/png,image/jpeg,image/webp" onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) readBadgeImage(file, setBadgePortrait);
+                  }} />
+                </label>
+
+                <label>
+                  <span>Đoàn / đơn vị *</span>
+                  <select name="badge-club" value={effectiveBadgeClub} onChange={(event) => { setBadgeClub(event.target.value); setBadgeAthleteKey(""); }}>
+                    {clubNames.map((club) => <option key={club} value={club}>{club}</option>)}
+                  </select>
+                </label>
+
+                {badgeRole === "athlete" ? (
+                  <label>
+                    <span>Họ và tên VĐV *</span>
+                    <select name="badge-athlete" value={currentBadgeAthlete?.key || ""} onChange={(event) => setBadgeAthleteKey(event.target.value)}>
+                      {badgeCandidates.length === 0 ? <option value="">Chưa có VĐV đồng bộ</option> : badgeCandidates.map((athlete) => <option key={athlete.key} value={athlete.key}>{athlete.name}</option>)}
+                    </select>
+                    <small>Tên và đơn vị lấy trực tiếp từ dữ liệu giải đã đồng bộ.</small>
+                  </label>
+                ) : (
+                  <label>
+                    <span>Họ và tên HLV *</span>
+                    <input type="text" name="badge-coach-name" autoComplete="name" value={badgeManualName} onChange={(event) => setBadgeManualName(event.target.value)} placeholder="Nhập đúng họ và tên HLV" />
+                    <small>Dữ liệu HLV chưa có tên trong Public API nên BTC nhập thủ công.</small>
+                  </label>
+                )}
+
+                <section className="btc-badge-appearance" aria-labelledby="badge-appearance-title">
+                  <div>
+                    <h4 id="badge-appearance-title">Tùy chỉnh nội dung</h4>
+                    <p>Màu, cỡ, vị trí và khoảng cách được áp dụng ngay trên ảnh xem trước.</p>
+                  </div>
+                  <label>
+                    <span>Màu chữ</span>
+                    <span className="btc-badge-color-control">
+                      <input id="badge-text-color" type="color" name="badge-text-color" value={badgeTextColor} onChange={(event) => setBadgeTextColor(event.target.value)} aria-label="Chọn màu chữ trên thẻ" />
+                      <output htmlFor="badge-text-color">{badgeTextColor.toUpperCase()}</output>
+                    </span>
+                  </label>
+                  <label>
+                    <span>Cỡ chữ <output>{badgeTextScale}%</output></span>
+                    <input type="range" name="badge-text-scale" min="90" max="120" step="2" value={badgeTextScale} onChange={(event) => setBadgeTextScale(Number(event.target.value))} />
+                  </label>
+                  <label>
+                    <span>Canh chữ</span>
+                    <select name="badge-text-align" value={badgeTextAlign} onChange={(event) => setBadgeTextAlign(event.target.value as CanvasTextAlign)}>
+                      <option value="left">Canh trái</option>
+                      <option value="center">Canh giữa</option>
+                      <option value="right">Canh phải</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Dịch trái / phải <output>{badgeTextOffsetX > 0 ? "+" : ""}{badgeTextOffsetX}%</output></span>
+                    <input type="range" name="badge-text-offset-x" min="-10" max="10" step="0.5" value={badgeTextOffsetX} onChange={(event) => setBadgeTextOffsetX(Number(event.target.value))} />
+                  </label>
+                  <label>
+                    <span>Dịch lên / xuống <output>{badgeTextOffsetY > 0 ? "+" : ""}{badgeTextOffsetY}%</output></span>
+                    <input type="range" name="badge-text-offset-y" min="-10" max="10" step="0.5" value={badgeTextOffsetY} onChange={(event) => setBadgeTextOffsetY(Number(event.target.value))} />
+                  </label>
+                  <label>
+                    <span>Khoảng cách hai dòng <output>+{badgeLineGap}%</output></span>
+                    <input type="range" name="badge-line-gap" min="0" max="6" step="0.5" value={badgeLineGap} onChange={(event) => setBadgeLineGap(Number(event.target.value))} />
+                  </label>
+                  <button type="button" className="btc-text-reset" onClick={() => { setBadgeTextColor("#b21e2b"); setBadgeTextScale(100); setBadgeTextAlign("left"); setBadgeTextOffsetX(0); setBadgeTextOffsetY(0); setBadgeLineGap(1.5); }}>Về mặc định</button>
+                </section>
+
+                {badgeError ? <p className="btc-inline-error" role="alert">{badgeError}</p> : null}
+                <div className="btc-badge-actions">
+                  <button type="button" className="btc-badge-button is-quiet" onClick={downloadCurrentBadge} disabled={badgeExporting !== null}>
+                    <span aria-hidden="true">↓</span>Tải PNG thẻ này
+                  </button>
+                  <button type="button" className="btc-badge-button is-primary" onClick={exportClubBadges} disabled={badgeExporting !== null}>
+                    <span aria-hidden="true">⇩</span>{badgeExporting === "club" ? "Đang tạo PDF…" : `Xuất PDF đoàn này · ${badgeRole === "athlete" ? badgeCandidates.length : 1} thẻ`}
+                  </button>
+                  {badgeRole === "athlete" ? <button type="button" className="btc-badge-button is-archive" onClick={exportAllClubBadges} disabled={badgeExporting !== null}>
+                    <span aria-hidden="true">▣</span>{badgeExporting === "all" ? "Đang đóng gói…" : `Tải 1 file ZIP · ${clubNames.length} PDF`}
+                  </button> : null}
+                </div>
+                {badgeRole === "athlete" ? <p className="btc-badge-export-note">File ZIP chứa một PDF cho mỗi CLB có VĐV. Giải nén để nhận từng file riêng.</p> : null}
+              </div>
+
+              <aside className="btc-badge-preview" aria-live="polite" aria-label="Xem trước thẻ">
+                <div className="btc-badge-preview-heading">
+                  <span>Xem trước thẻ</span>
+                  <small>Đúng kích thước và màu khi xuất</small>
+                </div>
+                <BadgePreview
+                  key={`${badgeRole}-${badgeTemplates[badgeRole]?.source || "none"}-${badgePortrait}-${badgeTextColor}-${badgeTextScale}-${badgeTextAlign}-${badgeTextOffsetX}-${badgeTextOffsetY}-${badgeLineGap}-${currentBadgeAthlete?.key || badgeManualName}`}
+                  template={badgeTemplates[badgeRole]}
+                  portraitSource={badgePortrait}
+                  person={badgeRole === "athlete" ? (currentBadgeAthlete ? { name: currentBadgeAthlete.name, club: effectiveBadgeClub } : null) : badgeManualName.trim() ? { name: badgeManualName.trim(), club: effectiveBadgeClub } : null}
+                  textColor={badgeTextColor}
+                  textScale={badgeTextScale}
+                  textAlign={badgeTextAlign}
+                  offsetX={badgeTextOffsetX}
+                  offsetY={badgeTextOffsetY}
+                  lineGap={badgeLineGap}
+                  label={`Thẻ ${badgeRole === "athlete" ? "VĐV" : "HLV"}`}
+                />
+              </aside>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* TAB 1: DELEGATION STATS (LIKE DESKTOP) */}
       {activeTab === "delegation" && (
