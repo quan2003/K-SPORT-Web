@@ -13,8 +13,8 @@ export type NewsItem = { slug: string; title: string; category: string; publishe
 export type PublicBanner = { id: string; eyebrow: string; title: string; description: string; image: string; primaryLabel: string; primaryHref: string; secondaryLabel: string; secondaryHref: string; position: number };
 export type OrganizerDelegationRow = { club: string; teamLeaderCount: number; coachCount: number; maleCount: number; femaleCount: number; athleteCount: number; totalEntries: number };
 export type OrganizerFeeSettings = { feeMode: "per_athlete" | "per_entry" | "tiered_quantity"; individualFee: number; teamFee: number; enableSurcharge: boolean; surchargeFee: number; quantityTierMethod: "per_unit" | "flat"; quantityTiers: { min: number; max: number | null; fee: number }[] };
-export type OrganizerFeeRow = { club: string; feeMode: string; feeQuantity: number; teamEntries: number; individualCount: number; individualAthleteCount: number; extraEventsForSurcharge: number; individualFeeTotal: number; teamFeeTotal: number; surchargeTotal: number; totalFee: number };
-export type OrganizerStatistics = { source: "desktop"; delegation: { rows: OrganizerDelegationRow[]; totals: Omit<OrganizerDelegationRow, "club"> }; fees: { settings: OrganizerFeeSettings; rows: OrganizerFeeRow[]; totals: Omit<OrganizerFeeRow, "club" | "feeMode" | "feeQuantity"> } };
+export type OrganizerFeeRow = { club: string; feeMode: string; feeQuantity: number; teamEntries: number; individualCount: number; individualAthleteCount: number; extraEventsForSurcharge: number; individualFeeTotal: number; teamFeeTotal: number; surchargeTotal: number; totalFee: number; isPaid: boolean };
+export type OrganizerStatistics = { source: "desktop"; delegation: { rows: OrganizerDelegationRow[]; totals: Omit<OrganizerDelegationRow, "club"> }; fees: { settings: OrganizerFeeSettings; rows: OrganizerFeeRow[]; totals: Omit<OrganizerFeeRow, "club" | "feeMode" | "feeQuantity" | "isPaid"> } };
 
 export type MatchDisplayState = Match["state"] | "Chờ cập nhật kết quả";
 

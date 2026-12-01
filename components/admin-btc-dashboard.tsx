@@ -151,6 +151,8 @@ export function AdminBtcDashboard({
 
   const eventStorageKey = selectedEvent?.slug || "default";
   const syncedStatistics = selectedEvent ? statisticsByEvent[selectedEvent.slug] : null;
+  const isClubPaid = (clubName: string, syncedValue?: boolean) =>
+    syncedStatistics ? Boolean(syncedValue) : Boolean(paidClubs[clubName]);
 
   const updateFeeSettings = (patch: Partial<FeeSettings>) => {
     setFeeSettings((prev) => {
@@ -365,6 +367,7 @@ export function AdminBtcDashboard({
         teamFeeTotal,
         surchargeTotal,
         totalFee,
+        isPaid: false,
       };
     });
 
@@ -661,7 +664,7 @@ export function AdminBtcDashboard({
         <td class="text-center">${r.extraEventsForSurcharge}</td>
         <td class="text-center">${r.teamEntries}</td>
         <td class="text-right bold">${formatVnd(r.totalFee)} đ</td>
-        <td class="text-center">${paidClubs[r.club] ? "Đã đóng" : "Chưa đóng"}</td>
+        <td class="text-center">${isClubPaid(r.club, r.isPaid) ? "Đã đóng" : "Chưa đóng"}</td>
       </tr>`,
       )
       .join("");
@@ -1192,7 +1195,7 @@ export function AdminBtcDashboard({
                   </thead>
                   <tbody>
                     {feeSummary.rows.map((r, idx) => {
-                      const isPaid = Boolean(paidClubs[r.club]);
+                      const isPaid = isClubPaid(r.club, r.isPaid);
                       return (
                         <tr key={r.club}>
                           <td data-label="STT">{idx + 1}</td>
@@ -1207,7 +1210,9 @@ export function AdminBtcDashboard({
                             <button
                               type="button"
                               className={`btc-paid-pill ${isPaid ? "is-paid" : "is-unpaid"}`}
-                              onClick={() => toggleClubPaid(r.club)}
+                              onClick={() => !syncedStatistics && toggleClubPaid(r.club)}
+                              disabled={Boolean(syncedStatistics)}
+                              title={syncedStatistics ? "Trạng thái thu được đồng bộ từ K-SPORT Desktop" : undefined}
                             >
                               {isPaid ? "✓ Đã đóng" : "Chưa đóng"}
                             </button>
