@@ -5,6 +5,7 @@ import {
   getAthletes,
   getClubs,
   getEvents,
+  getOrganizerStatistics,
   getRanking,
   getResults,
   getSchedule,
@@ -39,6 +40,11 @@ export default async function AdminBtcPage() {
     if (matched.length > 0) events = matched;
   }
 
+  const statisticEntries = await Promise.all(
+    events.map(async (event) => [event.slug, await getOrganizerStatistics(event.slug)] as const),
+  );
+  const statisticsByEvent = Object.fromEntries(statisticEntries);
+
   return (
     <AdminBtcDashboard
       session={session}
@@ -48,6 +54,7 @@ export default async function AdminBtcPage() {
       athletes={athletes}
       clubs={clubs}
       ranking={ranking}
+      statisticsByEvent={statisticsByEvent}
     />
   );
 }

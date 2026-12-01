@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PublicSession } from "@/lib/auth";
-import type { Athlete, Club, Match, RankingEntry, TournamentEvent } from "@/lib/public-data";
+import type { Athlete, Club, Match, OrganizerStatistics, RankingEntry, TournamentEvent } from "@/lib/public-data";
 import { escapeHtml, printBtcHtmlReport } from "@/lib/btc-pdf-export";
 
 type BtcTab =
@@ -24,6 +24,7 @@ interface AdminBtcDashboardProps {
   athletes: Athlete[];
   clubs: Club[];
   ranking: RankingEntry[];
+  statisticsByEvent: Record<string, OrganizerStatistics | null>;
 }
 
 type FeeSettings = {
@@ -116,6 +117,7 @@ export function AdminBtcDashboard({
   athletes,
   clubs,
   ranking,
+  statisticsByEvent,
 }: AdminBtcDashboardProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<BtcTab>("delegation");
@@ -148,6 +150,7 @@ export function AdminBtcDashboard({
   );
 
   const eventStorageKey = selectedEvent?.slug || "default";
+  const syncedStatistics = selectedEvent ? statisticsByEvent[selectedEvent.slug] : null;
 
   const updateFeeSettings = (patch: Partial<FeeSettings>) => {
     setFeeSettings((prev) => {
@@ -198,6 +201,26 @@ export function AdminBtcDashboard({
 
   // Unique athletes & Delegation summary by club
   const { uniqueAthletesCount, clubNames, delegationRows, delegationTotals } = useMemo(() => {
+    if (syncedStatistics) {
+      const rows = syncedStatistics.delegation.rows.map((row) => {
+        const cbTotal = row.teamLeaderCount + row.coachCount;
+        const vdvCount = row.athleteCount;
+        return { ...row, cbTotal, vdvCount, grandTotal: cbTotal + vdvCount, entryCount: row.totalEntries };
+      });
+      const totals = syncedStatistics.delegation.totals;
+      return {
+        uniqueAthletesCount: totals.athleteCount,
+        clubNames: rows.map((row) => row.club),
+        delegationRows: rows,
+        delegationTotals: {
+          ...totals,
+          cbTotal: totals.teamLeaderCount + totals.coachCount,
+          vdvCount: totals.athleteCount,
+          grandTotal: totals.teamLeaderCount + totals.coachCount + totals.athleteCount,
+          entryCount: totals.totalEntries,
+        },
+      };
+    }
     const uniqueAll = new Set<string>();
     const clubMap = new Map<
       string,
@@ -285,10 +308,17 @@ export function AdminBtcDashboard({
       delegationRows: rows,
       delegationTotals: totals,
     };
-  }, [eventAthletes]);
+  }, [eventAthletes, syncedStatistics]);
 
   // Club Fee Summary (mirrors D:\Boc_tham_karate\src\utils\feeCalculation.js)
   const feeSummary = useMemo(() => {
+    if (syncedStatistics) return syncedStatistics.fees;
+    if (selectedEvent) {
+      return {
+        rows: [],
+        totals: { individualAthleteCount: 0, individualCount: 0, teamEntries: 0, extraEventsForSurcharge: 0, individualFeeTotal: 0, teamFeeTotal: 0, surchargeTotal: 0, totalFee: 0 },
+      };
+    }
     const rows = clubNames.map((clubName) => {
       const clubEntries = eventAthletes.filter((a) => (a.club?.trim() || "Đơn vị tự do") === clubName);
       const individualEventsByAthlete = new Map<string, Set<string>>();
@@ -360,7 +390,9 @@ export function AdminBtcDashboard({
     );
 
     return { rows, totals };
-  }, [clubNames, eventAthletes, feeSettings]);
+  }, [clubNames, eventAthletes, feeSettings, selectedEvent, syncedStatistics]);
+
+  const displayedFeeSettings = syncedStatistics?.fees.settings || feeSettings;
 
   // Group athletes by Club (deduped athlete with list of registered categories)
   const athletesByClubGroups = useMemo(() => {
@@ -663,7 +695,7 @@ export function AdminBtcDashboard({
     printBtcHtmlReport({
       title: "BẢNG KÊ LỆ PHÍ THAM GIA ĐOÀN",
       tournamentName: tournamentTitle,
-      subtitle: `Cá nhân: ${formatVnd(feeSettings.individualFee)} đ/VĐV · Đồng đội: ${formatVnd(feeSettings.teamFee)} đ/đội${feeSettings.enableSurcharge ? ` · Phụ thu từ ND thứ 2: ${formatVnd(feeSettings.surchargeFee)} đ` : ""}`,
+      subtitle: `Cá nhân: ${formatVnd(displayedFeeSettings.individualFee)} đ/VĐV · Đồng đội: ${formatVnd(displayedFeeSettings.teamFee)} đ/đội${displayedFeeSettings.enableSurcharge ? ` · Phụ thu từ ND thứ 2: ${formatVnd(displayedFeeSettings.surchargeFee)} đ` : ""}`,
       bodyHtml,
     });
   };
@@ -1072,7 +1104,7 @@ export function AdminBtcDashboard({
             <div className="btc-card-header">
               <div>
                 <h3>⚙️ Cài đặt Mức lệ phí</h3>
-                <p>Tự động lưu theo trình duyệt cho từng giải đấu</p>
+                <p>{syncedStatistics ? "Đồng bộ từ K-SPORT Desktop" : "Chưa có bản đồng bộ lệ phí từ K-SPORT Desktop"}</p>
               </div>
               <button
                 type="button"
@@ -1090,7 +1122,8 @@ export function AdminBtcDashboard({
                 <input
                   type="text"
                   inputMode="numeric"
-                  value={formatVnd(feeSettings.individualFee)}
+                  value={formatVnd(displayedFeeSettings.individualFee)}
+                  disabled={Boolean(syncedStatistics)}
                   onChange={(e) =>
                     updateFeeSettings({ individualFee: Number(e.target.value.replace(/\D/g, "")) || 0 })
                   }
@@ -1102,7 +1135,8 @@ export function AdminBtcDashboard({
                 <input
                   type="text"
                   inputMode="numeric"
-                  value={formatVnd(feeSettings.teamFee)}
+                  value={formatVnd(displayedFeeSettings.teamFee)}
+                  disabled={Boolean(syncedStatistics)}
                   onChange={(e) =>
                     updateFeeSettings({ teamFee: Number(e.target.value.replace(/\D/g, "")) || 0 })
                   }
@@ -1113,7 +1147,8 @@ export function AdminBtcDashboard({
                 <label className="btc-fee-checkbox">
                   <input
                     type="checkbox"
-                    checked={feeSettings.enableSurcharge}
+                    checked={displayedFeeSettings.enableSurcharge}
+                    disabled={Boolean(syncedStatistics)}
                     onChange={(e) => updateFeeSettings({ enableSurcharge: e.target.checked })}
                   />
                   <span>Phụ thu VĐV thi ≥ 2 nội dung</span>
@@ -1121,8 +1156,8 @@ export function AdminBtcDashboard({
                 <input
                   type="text"
                   inputMode="numeric"
-                  disabled={!feeSettings.enableSurcharge}
-                  value={formatVnd(feeSettings.surchargeFee)}
+                  disabled={Boolean(syncedStatistics) || !displayedFeeSettings.enableSurcharge}
+                  value={formatVnd(displayedFeeSettings.surchargeFee)}
                   onChange={(e) =>
                     updateFeeSettings({ surchargeFee: Number(e.target.value.replace(/\D/g, "")) || 0 })
                   }
@@ -1140,7 +1175,7 @@ export function AdminBtcDashboard({
             </div>
 
             {feeSummary.rows.length === 0 ? (
-              <p style={{ color: "var(--muted)" }}>Chưa có dữ liệu VĐV để tính lệ phí.</p>
+              <p style={{ color: "var(--muted)" }}>Chưa có bản đồng bộ lệ phí từ K-SPORT Desktop. Hãy đồng bộ giải đấu rồi bấm Làm mới.</p>
             ) : (
               <div className="admin-table-wrap">
                 <table className="admin-content-table admin-responsive-table">

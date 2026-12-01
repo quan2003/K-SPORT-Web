@@ -11,6 +11,10 @@ export type Club = { id: string; name: string; region: string; athleteCount?: nu
 export type RankingEntry = { rank: number; athleteId: string; name: string; club: string; category: string; points: number; rankChange?: number; season?: string; eventSlug: string; eventName: string; eventDate?: string; medals?: { gold?: number; silver?: number; bronze?: number } };
 export type NewsItem = { slug: string; title: string; category: string; publishedAt: string; summary: string; image: string; body?: string[] };
 export type PublicBanner = { id: string; eyebrow: string; title: string; description: string; image: string; primaryLabel: string; primaryHref: string; secondaryLabel: string; secondaryHref: string; position: number };
+export type OrganizerDelegationRow = { club: string; teamLeaderCount: number; coachCount: number; maleCount: number; femaleCount: number; athleteCount: number; totalEntries: number };
+export type OrganizerFeeSettings = { feeMode: "per_athlete" | "per_entry" | "tiered_quantity"; individualFee: number; teamFee: number; enableSurcharge: boolean; surchargeFee: number; quantityTierMethod: "per_unit" | "flat"; quantityTiers: { min: number; max: number | null; fee: number }[] };
+export type OrganizerFeeRow = { club: string; feeMode: string; feeQuantity: number; teamEntries: number; individualCount: number; individualAthleteCount: number; extraEventsForSurcharge: number; individualFeeTotal: number; teamFeeTotal: number; surchargeTotal: number; totalFee: number };
+export type OrganizerStatistics = { source: "desktop"; delegation: { rows: OrganizerDelegationRow[]; totals: Omit<OrganizerDelegationRow, "club"> }; fees: { settings: OrganizerFeeSettings; rows: OrganizerFeeRow[]; totals: Omit<OrganizerFeeRow, "club" | "feeMode" | "feeQuantity"> } };
 
 export type MatchDisplayState = Match["state"] | "Chờ cập nhật kết quả";
 
@@ -445,6 +449,9 @@ export const getEvent = async (slug: string) => {
 
   return null;
 };
+
+export const getOrganizerStatistics = async (slug: string) =>
+  getRecord<OrganizerStatistics>(`/events/${encodeURIComponent(slug)}/statistics`);
 
 export const getSchedule = async () => {
   const list = await getCollection<Match>("/schedule", 15);
