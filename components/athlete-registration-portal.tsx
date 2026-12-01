@@ -160,10 +160,7 @@ export function AthleteRegistrationPortal({
 }: {
   tournament: PublishedTournamentConfig;
 }) {
-  const isSchoolTournament = Boolean(
-    tournament.isSchoolTournament ??
-      /h[oọ]c\s*sinh|ph[oổ]\s*th[oô]ng/i.test(tournament.tournamentName || ""),
-  );
+  const isSchoolTournament = Boolean(tournament.isSchoolTournament);
   const [clubName, setClubName] = useState("");
   const [teamLeader, setTeamLeader] = useState("");
   const [coach1, setCoach1] = useState("");
@@ -287,7 +284,11 @@ export function AthleteRegistrationPortal({
     const list = tournament.events || [];
     const q = eventSearch.trim().toLowerCase();
     return list.filter((cat) => {
-      const genderMatch = !cat.gender || cat.gender === "any" || cat.gender === gender;
+      const categoryGender = String(cat.gender || "").trim().toLowerCase();
+      const genderMatch =
+        !categoryGender ||
+        ["any", "mixed", "hỗn hợp", "hon hop"].includes(categoryGender) ||
+        categoryGender === gender;
       const tabMatch =
         categoryTab === "all" ||
         (categoryTab === "team" && Boolean(cat.isTeamEvent)) ||
