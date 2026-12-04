@@ -4918,14 +4918,12 @@ a:hover { opacity: .78; }
   letter-spacing: 0.02em;
   white-space: nowrap;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(213, 11, 39, 0.25);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .ks-header-cta-btn:hover {
   background: #b5081f;
   transform: translateY(-2px);
-  box-shadow: 0 5px 16px rgba(213, 11, 39, 0.35);
 }
 
 /* Mobile Hamburger Button */
@@ -15571,6 +15569,16 @@ button.wkf-auth-google-quick-btn-real svg {
   color: var(--muted);
 }
 
+.wkf-anonymous-notice {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--blue);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
 /* Buttons */
 .wkf-btn {
   min-height: 48px;
@@ -18533,7 +18541,7 @@ button.wkf-auth-google-quick-btn-real svg {
 
 .wkf-config-step-real-exam {
   border-color: #073b7a !important;
-  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%) !important;
+  background: #f8fafc !important;
   position: relative;
 }
 

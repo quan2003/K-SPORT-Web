@@ -151,7 +151,7 @@ export function WkfHomeClient({
                   <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                 </svg>
                 <span>
-                  <strong>Yêu cầu đăng nhập:</strong> Phải đăng nhập để bắt đầu học, làm bài thi thử và lưu kết quả.
+                  <strong>Thi thử không cần đăng nhập.</strong> Kết quả và câu sai được lưu cục bộ trên thiết bị này; đăng nhập khi bạn muốn dùng tài khoản.
                 </span>
               </div>
               <div className="wkf-auth-guest-actions">
@@ -202,7 +202,7 @@ export function WkfHomeClient({
             <h2 id="wkf-sets-heading">Chọn bộ đề luyện tập hoặc thi thử</h2>
           </div>
           <p className="wkf-section-note">
-            Mỗi lượt làm bài mới tự động chọn và sắp xếp thứ tự câu hỏi độc lập. Vui lòng đăng nhập tài khoản hoặc Google để bắt đầu học và thi bộ đề.
+            Mỗi lượt làm bài mới tự động chọn và sắp xếp thứ tự câu hỏi độc lập. Bạn có thể bắt đầu ngay với tư cách ẩn danh; dữ liệu thi thử chỉ được lưu trên trình duyệt đang dùng.
           </p>
         </div>
 

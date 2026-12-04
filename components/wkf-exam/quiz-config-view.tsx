@@ -142,6 +142,9 @@ export function QuizConfigView({
         <div className="wkf-config-grid">
           {/* Left column: Form Configuration */}
           <form className="wkf-config-form" onSubmit={handleStartSession}>
+            <p className="wkf-anonymous-notice" role="status">
+              Bạn đang có thể thi thử ẩn danh. Tiến độ và kết quả được lưu cục bộ trên thiết bị này, không cần tạo tài khoản.
+            </p>
             {/* Step 1: Select Mode */}
             <div className="wkf-config-step">
               <div className="wkf-step-header">
@@ -320,7 +323,7 @@ export function QuizConfigView({
                   <span className="wkf-step-num">04</span>
                   <div>
                     <span className="wkf-real-exam-badge">MÔ PHỎNG THI THẬT WKF</span>
-                    <h2>Quy chế thi thử: 15 giây suy nghĩ &amp; trả lời mỗi câu</h2>
+                    <h2>Quy chế thi thử: 15 giây mỗi câu</h2>
                     <p>
                       Chế độ thi thử được thiết lập mô phỏng 100% giống thi thật trên hệ thống màn hình điện tử WKF quốc tế:
                     </p>
@@ -329,7 +332,6 @@ export function QuizConfigView({
 
                 <div className="wkf-real-exam-card">
                   <div className="wkf-real-exam-item">
-                    <span className="wkf-real-exam-icon" aria-hidden="true">⏱️</span>
                     <div>
                       <strong>15 giây cho mỗi câu hỏi</strong>
                       <p>Mỗi câu có đồng hồ đếm ngược 15 giây để đọc đề, suy nghĩ và chọn Đúng (True) hoặc Sai (False).</p>
@@ -337,7 +339,6 @@ export function QuizConfigView({
                   </div>
 
                   <div className="wkf-real-exam-item">
-                    <span className="wkf-real-exam-icon" aria-hidden="true">⚡</span>
                     <div>
                       <strong>Tự động chuyển câu khi hết giờ</strong>
                       <p>Nếu chưa kịp chọn đáp án trong 15 giây, hệ thống sẽ tự động chuyển sang câu tiếp theo và tính là chưa trả lời.</p>
@@ -345,7 +346,6 @@ export function QuizConfigView({
                   </div>
 
                   <div className="wkf-real-exam-item">
-                    <span className="wkf-real-exam-icon" aria-hidden="true">🔒</span>
                     <div>
                       <strong>Không quay lại câu trước (Chuẩn thi thật)</strong>
                       <p>Mô phỏng chính xác phòng thi WKF, một khi câu hỏi đã hết thời gian và trôi qua thì không thể quay lại sửa đổi.</p>

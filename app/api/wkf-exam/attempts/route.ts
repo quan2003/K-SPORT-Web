@@ -90,16 +90,11 @@ export async function POST(request: Request) {
     }
 
     const session = await getPublicSession();
-    if (!session) {
-      return NextResponse.json(
-        {
-          error: "Vui lòng đăng nhập tài khoản để bắt đầu học và thi bộ đề WKF.",
-          requireAuth: true,
-        },
-        { status: 401 }
-      );
-    }
-    const ownerId = session.userId;
+    // Người dùng chưa đăng nhập vẫn có thể thi thử. Mã owner chỉ là định danh
+    // cục bộ do trình duyệt tạo, không phải tài khoản hay dữ liệu cá nhân.
+    const anonymousOwnerId =
+      typeof body.ownerId === "string" ? body.ownerId.trim().slice(0, 80) : "";
+    const ownerId = session?.userId || anonymousOwnerId || "anon-default";
 
     const previousOrderIds = Array.isArray(body.previousOrderIds)
       ? body.previousOrderIds.filter((id): id is string => typeof id === "string")

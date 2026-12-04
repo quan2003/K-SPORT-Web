@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { InternalLayout } from "@/components/portal-ui";
 import { QuizConfigView } from "@/components/wkf-exam/quiz-config-view";
 import { WkfSubnav } from "@/components/wkf-exam/wkf-subnav";
-import { WkfAuthGate } from "@/components/wkf-exam/wkf-auth-gate";
-import { getUserSession } from "@/lib/auth";
 import { getQuestionBank } from "@/lib/wkf-exam/question-bank";
 
 export const metadata: Metadata = {
@@ -20,7 +18,6 @@ export default async function WkfKataConfigPage({
   const params = await searchParams;
   const initialMode = params.mode === "exam" ? "exam" : "practice";
   const bank = getQuestionBank();
-  const session = await getUserSession();
 
   return (
     <InternalLayout>
@@ -36,18 +33,10 @@ export default async function WkfKataConfigPage({
 
       <WkfSubnav />
 
-      {session ? (
-        <QuizConfigView
-          categoryMeta={bank.categories.kata}
-          initialMode={initialMode}
-        />
-      ) : (
-        <WkfAuthGate
-          title="Bộ đề Luật thi đấu Kata & Para Karate (132 câu)"
-          category="kata"
-          redirectPath="/wkf-exam/kata"
-        />
-      )}
+      <QuizConfigView
+        categoryMeta={bank.categories.kata}
+        initialMode={initialMode}
+      />
     </InternalLayout>
   );
 }
