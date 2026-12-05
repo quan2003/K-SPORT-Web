@@ -14,7 +14,9 @@ export type PublicBanner = { id: string; eyebrow: string; title: string; descrip
 export type OrganizerDelegationRow = { club: string; teamLeaderCount: number; coachCount: number; maleCount: number; femaleCount: number; athleteCount: number; totalEntries: number };
 export type OrganizerFeeSettings = { feeMode: "per_athlete" | "per_entry" | "tiered_quantity"; individualFee: number; teamFee: number; enableSurcharge: boolean; surchargeFee: number; quantityTierMethod: "per_unit" | "flat"; quantityTiers: { min: number; max: number | null; fee: number }[] };
 export type OrganizerFeeRow = { club: string; feeMode: string; feeQuantity: number; teamEntries: number; individualCount: number; individualAthleteCount: number; extraEventsForSurcharge: number; individualFeeTotal: number; teamFeeTotal: number; surchargeTotal: number; totalFee: number; isPaid: boolean };
-export type OrganizerStatistics = { source: "desktop"; delegation: { rows: OrganizerDelegationRow[]; totals: Omit<OrganizerDelegationRow, "club"> }; fees: { settings: OrganizerFeeSettings; rows: OrganizerFeeRow[]; totals: Omit<OrganizerFeeRow, "club" | "feeMode" | "feeQuantity" | "isPaid"> } };
+export type MedalTallyRow = { club: string; gold: number; silver: number; bronze: number; total: number };
+export type OrganizerMedalTally = { rows: MedalTallyRow[]; updatedAt?: string; revision?: string | number };
+export type OrganizerStatistics = { source: "desktop"; delegation: { rows: OrganizerDelegationRow[]; totals: Omit<OrganizerDelegationRow, "club"> }; fees: { settings: OrganizerFeeSettings; rows: OrganizerFeeRow[]; totals: Omit<OrganizerFeeRow, "club" | "feeMode" | "feeQuantity" | "isPaid"> }; medalTally?: OrganizerMedalTally };
 
 export type MatchDisplayState = Match["state"] | "Chờ cập nhật kết quả";
 
@@ -479,6 +481,70 @@ export const getOrganizerStatistics = async (slug: string) => {
   // Next fetch-cache copy after a user has just changed it.
   cache.records.delete(apiPath);
   return fetchRecordFromNetwork<OrganizerStatistics>(cache, apiPath, true);
+};
+
+function toNonNegativeNumber(value: unknown) {
+  const number = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(number) && number > 0 ? number : 0;
+}
+
+/**
+ * Desktop is the authority for an event's medal table. Do not rebuild this
+ * result from the public athlete ranking: a ranking collection can span
+ * seasons and does not preserve Desktop's finalized tournament tally.
+ */
+function normalizeOrganizerMedalTally(value: unknown): OrganizerMedalTally | null {
+  if (!value || typeof value !== "object") return null;
+  const source = value as Record<string, unknown>;
+  const rowsSource = Array.isArray(source.rows)
+    ? source.rows
+    : Array.isArray(source.items)
+      ? source.items
+      : Array.isArray(source.medals)
+        ? source.medals
+        : null;
+  if (!rowsSource) return null;
+
+  const rows = rowsSource.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as Record<string, unknown>;
+    const club = String(row.club || row.unit || row.team || row.name || "").trim();
+    if (!club) return [];
+    const gold = toNonNegativeNumber(row.gold);
+    const silver = toNonNegativeNumber(row.silver);
+    const bronze = toNonNegativeNumber(row.bronze);
+    return [{ club, gold, silver, bronze, total: gold + silver + bronze }];
+  });
+
+  return {
+    rows,
+    ...(typeof source.updatedAt === "string" ? { updatedAt: source.updatedAt } : {}),
+    ...(typeof source.revision === "string" || typeof source.revision === "number" ? { revision: source.revision } : {}),
+  };
+}
+
+export const getOrganizerMedalTally = async (
+  slug: string,
+  filters: { type?: "all" | "kata" | "kumite"; gender?: "all" | "male" | "female" } = {},
+) => {
+  if (!apiBaseUrl) return null;
+  const query = new URLSearchParams();
+  if (filters.type && filters.type !== "all") query.set("type", filters.type);
+  if (filters.gender && filters.gender !== "all") query.set("gender", filters.gender);
+  const apiPath = `/events/${encodeURIComponent(slug)}/medal-tally${query.size ? `?${query}` : ""}`;
+  const cache = getCacheState();
+  cache.records.delete(apiPath);
+  cache.networkDownUntil = 0;
+  const tally = normalizeOrganizerMedalTally(await fetchRecordFromNetwork<unknown>(cache, apiPath, true));
+  if (tally) return tally;
+
+  // Temporary compatibility with a Desktop sync that embeds the table in its
+  // existing event statistics response. That embedded version has no filter
+  // contract, so never return it for a filtered request.
+  if (filters.type && filters.type !== "all") return null;
+  if (filters.gender && filters.gender !== "all") return null;
+  const statistics = await getOrganizerStatistics(slug);
+  return normalizeOrganizerMedalTally(statistics?.medalTally);
 };
 
 export const getSchedule = async () => {

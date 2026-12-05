@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PublicSession } from "@/lib/auth";
-import type { Athlete, Club, Match, OrganizerStatistics, RankingEntry, TournamentEvent } from "@/lib/public-data";
+import type { Athlete, Club, Match, OrganizerMedalTally, OrganizerStatistics, TournamentEvent } from "@/lib/public-data";
 import { escapeHtml, printBtcHtmlReport } from "@/lib/btc-pdf-export";
 
 type BtcTab =
@@ -27,7 +27,6 @@ interface AdminBtcDashboardProps {
   results: Match[];
   athletes: Athlete[];
   clubs: Club[];
-  ranking: RankingEntry[];
   statisticsByEvent: Record<string, OrganizerStatistics | null>;
 }
 
@@ -354,7 +353,6 @@ export function AdminBtcDashboard({
   results,
   athletes,
   clubs,
-  ranking,
   statisticsByEvent,
 }: AdminBtcDashboardProps) {
   const router = useRouter();
@@ -371,6 +369,9 @@ export function AdminBtcDashboard({
   const [selectedCategories, setSelectedCategories] = useState<Set<string> | null>(null);
   const [medalTypeFilter, setMedalTypeFilter] = useState<"all" | "kata" | "kumite">("all");
   const [medalGenderFilter, setMedalGenderFilter] = useState<"all" | "male" | "female">("all");
+  const [medalTally, setMedalTally] = useState<OrganizerMedalTally | null>(null);
+  const [medalTallyKey, setMedalTallyKey] = useState("");
+  const [medalSyncState, setMedalSyncState] = useState<{ loading: boolean; error: string | null }>({ loading: true, error: null });
   const [badgeRole, setBadgeRole] = useState<BadgeRole>("athlete");
   const [badgeTemplates, setBadgeTemplates] = useState<Partial<Record<BadgeRole, BadgeTemplate>>>({});
   const [badgePortrait, setBadgePortrait] = useState<string>("");
@@ -406,6 +407,8 @@ export function AdminBtcDashboard({
 
   const eventStorageKey = selectedEvent?.slug || "default";
   const syncedStatistics = selectedEvent ? statisticsByEvent[selectedEvent.slug] : null;
+  const currentMedalTallyKey = `${selectedEvent?.slug || ""}:${medalTypeFilter}:${medalGenderFilter}`;
+  const currentMedalTally = medalTallyKey === currentMedalTallyKey ? medalTally : null;
   const isClubPaid = (clubName: string, syncedValue?: boolean) => {
     const override = selectedEvent ? paymentOverrides[selectedEvent.slug]?.[clubName] : undefined;
     return typeof override === "boolean" ? override : syncedStatistics ? Boolean(syncedValue) : Boolean(paidClubs[clubName]);
@@ -473,13 +476,6 @@ export function AdminBtcDashboard({
       (a) => a.eventSlug === selectedEvent.slug || a.eventId === selectedEvent.slug,
     );
   }, [athletes, selectedEvent]);
-
-  const eventRanking = useMemo(() => {
-    if (!selectedEvent) return ranking;
-    return ranking.filter(
-      (r) => r.eventSlug === selectedEvent.slug || r.eventName === selectedEvent.name,
-    );
-  }, [ranking, selectedEvent]);
 
   // Unique athletes & Delegation summary by club
   const { uniqueAthletesCount, clubNames, delegationRows, delegationTotals } = useMemo(() => {
@@ -798,39 +794,39 @@ export function AdminBtcDashboard({
     [tatamiGroups, activeTatamiLabel],
   );
 
-  // Real Medal Tally (mirrors Desktop StatisticsPage.jsx: pre-populates all participating clubs + filters)
+  // Desktop is authoritative for medals. Refresh only while its tab is open;
+  // this keeps BTC current without manufacturing a tally from ranking points.
+  useEffect(() => {
+    if (activeTab !== "medals" || !selectedEvent || !isBtcOrAdmin) return;
+    let cancelled = false;
+    const requestKey = `${selectedEvent.slug}:${medalTypeFilter}:${medalGenderFilter}`;
+    const loadMedalTally = async () => {
+      try {
+        const params = new URLSearchParams();
+        if (medalTypeFilter !== "all") params.set("type", medalTypeFilter);
+        if (medalGenderFilter !== "all") params.set("gender", medalGenderFilter);
+        const response = await fetch(`/api/admin/btc/medals/${encodeURIComponent(selectedEvent.slug)}?${params}`, { cache: "no-store" });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || "Không thể tải bảng huy chương từ Desktop.");
+        if (!cancelled) {
+          setMedalTally(payload as OrganizerMedalTally);
+          setMedalTallyKey(requestKey);
+          setMedalSyncState({ loading: false, error: null });
+        }
+      } catch (error) {
+        if (!cancelled) setMedalSyncState({ loading: false, error: error instanceof Error ? error.message : "Không thể tải bảng huy chương từ Desktop." });
+      }
+    };
+    void loadMedalTally();
+    const interval = window.setInterval(() => void loadMedalTally(), 7_500);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [activeTab, isBtcOrAdmin, medalGenderFilter, medalTypeFilter, selectedEvent]);
+
   const { medalTallyRows, medalTotals } = useMemo(() => {
-    const map = new Map<string, { club: string; gold: number; silver: number; bronze: number; total: number }>();
-    for (const cName of clubNames) {
-      map.set(cName, { club: cName, gold: 0, silver: 0, bronze: 0, total: 0 });
-    }
-
-    for (const r of eventRanking) {
-      const cat = String(r.category || "").toLowerCase();
-      if (medalTypeFilter === "kata" && !cat.includes("kata")) continue;
-      if (medalTypeFilter === "kumite" && !cat.includes("kumite")) continue;
-      if (medalGenderFilter === "male" && inferGenderFromCategory(r.category) !== "male") continue;
-      if (medalGenderFilter === "female" && inferGenderFromCategory(r.category) !== "female") continue;
-
-      const cName = r.club?.trim() || "Đoàn khác";
-      const cur = map.get(cName) || { club: cName, gold: 0, silver: 0, bronze: 0, total: 0 };
-      const g = r.medals?.gold ?? 0;
-      const s = r.medals?.silver ?? 0;
-      const b = r.medals?.bronze ?? 0;
-      cur.gold += g;
-      cur.silver += s;
-      cur.bronze += b;
-      cur.total += g + s + b;
-      map.set(cName, cur);
-    }
-
-    const rows = [...map.values()].sort(
-      (a, b) =>
-        b.gold - a.gold ||
-        b.silver - a.silver ||
-        b.bronze - a.bronze ||
-        a.club.localeCompare(b.club, "vi"),
-    );
+    const rows = currentMedalTally?.rows || [];
 
     const totals = rows.reduce(
       (acc, r) => ({
@@ -843,7 +839,7 @@ export function AdminBtcDashboard({
     );
 
     return { medalTallyRows: rows, medalTotals: totals };
-  }, [clubNames, eventRanking, medalTypeFilter, medalGenderFilter]);
+  }, [currentMedalTally]);
 
   if (!isBtcOrAdmin) {
     return (
@@ -2100,7 +2096,11 @@ export function AdminBtcDashboard({
             <div className="btc-card-header">
               <div>
                 <h3>🥇 Bảng Tổng Sắp Huy Chương Thực Tế ({medalTallyRows.length} đơn vị)</h3>
-                <p>Tổng hợp theo kết quả giải đấu trên Public API (hiển thị đầy đủ các đoàn tham dự)</p>
+                <p>
+                  Dữ liệu gốc từ K-SPORT Desktop, tự làm mới mỗi 7,5 giây
+                  {currentMedalTally?.updatedAt ? ` · Desktop cập nhật ${new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "medium" }).format(new Date(currentMedalTally.updatedAt))}` : ""}
+                  {currentMedalTally?.revision !== undefined ? ` · Bản đồng bộ #${currentMedalTally.revision}` : ""}
+                </p>
               </div>
               <button
                 type="button"
@@ -2135,8 +2135,12 @@ export function AdminBtcDashboard({
               </select>
             </div>
 
-            {medalTallyRows.length === 0 ? (
-              <p style={{ color: "var(--muted)" }}>Chưa có dữ liệu đoàn tham dự hoặc huy chương.</p>
+            {medalSyncState.loading ? (
+              <p style={{ color: "var(--muted)" }}>Đang nhận bảng tổng sắp từ K-SPORT Desktop…</p>
+            ) : medalSyncState.error ? (
+              <p role="status" style={{ color: "var(--red)" }}>{medalSyncState.error}</p>
+            ) : medalTallyRows.length === 0 ? (
+              <p style={{ color: "var(--muted)" }}>Desktop chưa ghi nhận huy chương phù hợp với bộ lọc này.</p>
             ) : (
               <div className="admin-table-wrap">
                 <table className="btc-delegation-table">

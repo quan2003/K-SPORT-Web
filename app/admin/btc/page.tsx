@@ -6,7 +6,6 @@ import {
   getClubs,
   getEvents,
   getOrganizerStatistics,
-  getRanking,
   getResults,
   getSchedule,
   sortEvents,
@@ -21,14 +20,13 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminBtcPage() {
-  const [session, eventsRaw, schedule, results, athletes, clubs, ranking] = await Promise.all([
+  const [session, eventsRaw, schedule, results, athletes, clubs] = await Promise.all([
     getPublicSession(),
     getEvents(),
     getSchedule(),
     getResults(),
     getAthletes(),
     getClubs(),
-    getRanking(),
   ]);
 
   let events = sortEvents(eventsRaw);
@@ -53,7 +51,6 @@ export default async function AdminBtcPage() {
       results={results}
       athletes={athletes}
       clubs={clubs}
-      ranking={ranking}
       statisticsByEvent={statisticsByEvent}
     />
   );
