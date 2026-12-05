@@ -135,9 +135,10 @@ export function parseUserSessionToken(
       phone: payload.phone,
       gender: payload.gender,
       dateOfBirth: payload.dateOfBirth,
-      tournamentId:
-        payload.tournamentId ||
-        (role === "btc" ? "giai-vo-dich-clb-karate-phu-tho-2026" : undefined),
+      // Only restrict a BTC account when the identity service explicitly assigns
+      // a tournament.  The old Phú Thọ fallback turned every remote BTC session
+      // without this claim into a false assignment and blocked other tournaments.
+      tournamentId: payload.tournamentId || undefined,
       assignedTournament: payload.assignedTournament || undefined,
     };
   } catch {

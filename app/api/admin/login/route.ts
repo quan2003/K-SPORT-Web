@@ -59,7 +59,9 @@ function createSessionResponse(
       email: `${username}@k-sport.net`,
       role,
       authProvider: "admin",
-      tournamentId: tournamentId || "giai-vo-dich-clb-karate-phu-tho-2026",
+      // Do not invent an assigned tournament for a BTC account.  Production
+      // assignments must come from the identity service.
+      tournamentId,
     });
 
   const redirectUrl = role === "btc" ? "/admin/btc" : "/admin";
