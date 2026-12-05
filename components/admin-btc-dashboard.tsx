@@ -1232,6 +1232,10 @@ export function AdminBtcDashboard({
   };
 
   const handleExportMedalsPDF = () => {
+    const medalFilterLabels = [
+      medalTypeFilter !== "all" ? `Loại: ${medalTypeFilter.toUpperCase()}` : null,
+      medalGenderFilter !== "all" ? `Giới tính: ${medalGenderFilter === "male" ? "Nam" : "Nữ"}` : null,
+    ].filter(Boolean);
     const rowsHtml = medalTallyRows
       .map(
         (r, idx) => `
@@ -1252,9 +1256,9 @@ export function AdminBtcDashboard({
           <tr>
             <th style="width:52px;">Hạng</th>
             <th class="text-left">Đơn vị / CLB</th>
-            <th style="width:82px;background:#ca8a04;color:#fff;">🥇 Vàng</th>
-            <th style="width:82px;background:#64748b;color:#fff;">🥈 Bạc</th>
-            <th style="width:82px;background:#b45309;color:#fff;">🥉 Đồng</th>
+            <th style="width:82px;background:#ca8a04;color:#fff;">Vàng</th>
+            <th style="width:82px;background:#64748b;color:#fff;">Bạc</th>
+            <th style="width:82px;background:#b45309;color:#fff;">Đồng</th>
             <th style="width:90px;">Tổng HC</th>
           </tr>
         </thead>
@@ -1271,9 +1275,9 @@ export function AdminBtcDashboard({
       </table>`;
 
     printBtcHtmlReport({
-      title: "BẢNG TỔNG SẮP HUY CHƯƠNG THỰC TẾ",
+      title: "BẢNG TỔNG SẮP HUY CHƯƠNG",
       tournamentName: tournamentTitle,
-      subtitle: `Loại: ${medalTypeFilter === "all" ? "Tất cả" : medalTypeFilter.toUpperCase()} · Giới tính: ${medalGenderFilter === "all" ? "Tất cả" : medalGenderFilter === "male" ? "Nam" : "Nữ"}`,
+      subtitle: medalFilterLabels.join(" · ") || undefined,
       bodyHtml,
     });
   };
