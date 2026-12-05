@@ -5,7 +5,7 @@ export type EventStatus = "Đang diễn ra" | "Sắp diễn ra" | "Đã kết th
 
 export type TournamentEvent = { slug: string; name: string; discipline: string; location: string; date: string; endDate: string; status: EventStatus; categories: string[]; description?: string; image?: string };
 export type Match = { id: string; time: string; date: string; tatami: string; category: string; red: string; blue: string; redScore?: number; blueScore?: number; state: "Sắp diễn ra" | "Đang thi đấu" | "Đã kết thúc"; eventSlug?: string; eventName?: string };
-export type Athlete = { id: string; athleteCode?: string; name: string; clubId?: string; club: string; eventId?: string; eventSlug?: string; category: string; country?: string; totalMatches?: number; wins?: number; winRate?: number | null; publicResult?: string; image?: string; photoUrl?: string };
+export type Athlete = { id: string; athleteCode?: string; name: string; clubId?: string; club: string; eventId?: string; eventSlug?: string; category: string; country?: string; gender?: "male" | "female" | "other"; birthYear?: string; totalMatches?: number; wins?: number; winRate?: number | null; publicResult?: string; image?: string; photoUrl?: string };
 export type AthleteDirectoryEntry = Athlete & { categories: string[]; sourceIds: string[] };
 export type Club = { id: string; name: string; region: string; athleteCount?: number };
 export type RankingEntry = { rank: number; athleteId: string; name: string; club: string; category: string; points: number; rankChange?: number; season?: string; eventSlug: string; eventName: string; eventDate?: string; medals?: { gold?: number; silver?: number; bronze?: number } };
@@ -64,9 +64,16 @@ function toAbsolutePublicUrl(value?: string) {
 function normalizeAthlete(athlete: Athlete): Athlete {
   const photoUrl = toAbsolutePublicUrl(athlete.photoUrl);
   const country = athlete.country?.trim().toUpperCase();
+  const source = athlete as Athlete & { gender?: unknown; birthYear?: unknown; yearOfBirth?: unknown; birthDate?: unknown; dateOfBirth?: unknown };
+  const genderRaw = String(source.gender || "").trim().toLocaleLowerCase("vi");
+  const gender = genderRaw === "male" || genderRaw === "nam" ? "male" : genderRaw === "female" || genderRaw === "nữ" || genderRaw === "nu" ? "female" : genderRaw === "other" ? "other" : undefined;
+  const birthYearSource = source.birthYear ?? source.yearOfBirth ?? source.birthDate ?? source.dateOfBirth;
+  const birthYearMatch = String(birthYearSource || "").match(/(?:19|20)\d{2}/);
   return {
     ...athlete,
     ...(country ? { country: countryNames[country] || athlete.country } : {}),
+    ...(gender ? { gender } : {}),
+    ...(birthYearMatch ? { birthYear: birthYearMatch[0] } : {}),
     ...(photoUrl ? { photoUrl, image: photoUrl } : {}),
   };
 }
@@ -74,10 +81,11 @@ function normalizeAthlete(athlete: Athlete): Athlete {
 /**
  * A tournament can return one registration record for every discipline an
  * athlete enters. The public directory must present those records as one
- * person, but only when the API provides the same stable athlete, club and
- * tournament identity.
+ * person. Desktop sometimes emits a registration-specific athlete code for
+ * each category, so a verified public identity may also be formed from the
+ * name, club, tournament, gender and birth year.
  *
- * Never fall back to name matching here: people at the same club can share a
+ * Never fall back to name matching alone: people at the same club can share a
  * name, and merging them would expose the wrong public record.
  */
 export function groupAthletesForDirectory(athletes: Athlete[]): AthleteDirectoryEntry[] {
@@ -86,10 +94,16 @@ export function groupAthletesForDirectory(athletes: Athlete[]): AthleteDirectory
   for (const athlete of athletes) {
     const athleteCode = athlete.athleteCode?.trim().toLocaleLowerCase("vi");
     const clubId = athlete.clubId?.trim().toLocaleLowerCase("vi");
+    const clubName = athlete.club?.trim().toLocaleLowerCase("vi");
     const eventId = athlete.eventId?.trim().toLocaleLowerCase("vi") || athlete.eventSlug?.trim().toLocaleLowerCase("vi");
-    const groupKey = athleteCode && clubId && eventId
-      ? `athlete:${athleteCode}\u001fclub:${clubId}\u001fevent:${eventId}`
-      : `record:${athlete.id}`;
+    const name = athlete.name?.trim().toLocaleLowerCase("vi");
+    const gender = athlete.gender?.trim().toLocaleLowerCase("vi");
+    const birthYear = athlete.birthYear?.trim();
+    const groupKey = name && gender && birthYear && eventId && (clubId || clubName)
+      ? `profile:${name}\u001fclub:${clubId || clubName}\u001fevent:${eventId}\u001fgender:${gender}\u001fbirth:${birthYear}`
+      : athleteCode && clubId && eventId
+        ? `athlete:${athleteCode}\u001fclub:${clubId}\u001fevent:${eventId}`
+        : `record:${athlete.id}`;
     const current = groups.get(groupKey);
 
     if (current) {
