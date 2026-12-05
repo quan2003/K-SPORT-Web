@@ -112,6 +112,17 @@ function formatClubProgressDate(value: string): string {
     : new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
 }
 
+function getClubProgressCategories(value?: string): string[] {
+  // Some desktop relay payloads compact multiple registrations of one athlete
+  // into a single string separated by a middle dot. Progress must count each
+  // registered category once, rather than treating that combined label as one
+  // category and showing the team content repeatedly beside every entry.
+  return String(value || "")
+    .split(/\s*·\s*/)
+    .map((category) => category.trim())
+    .filter(Boolean);
+}
+
 function readStoredFees(eventKey: string): FeeSettings {
   if (typeof window === "undefined") return DEFAULT_FEE_SETTINGS;
   try {
@@ -843,9 +854,7 @@ export function AdminBtcDashboard({
       categoryMatches.set(category, list);
     }
 
-    const allCategoryNames = new Set(
-      eventAthletes.map((athlete) => athlete.category?.trim()).filter((category): category is string => Boolean(category)),
-    );
+    const allCategoryNames = new Set(eventAthletes.flatMap((athlete) => getClubProgressCategories(athlete.category)));
     const hasScheduleScope = Boolean(clubProgressDate || clubProgressSession);
     const availableCategories = [...allCategoryNames]
       .filter((category) => {
@@ -872,10 +881,8 @@ export function AdminBtcDashboard({
     const clubCategories = new Map<string, Set<string>>();
     for (const athlete of eventAthletes) {
       const club = athlete.club?.trim() || "Đơn vị tự do";
-      const category = athlete.category?.trim();
-      if (!category) continue;
       const categories = clubCategories.get(club) || new Set<string>();
-      categories.add(category);
+      for (const category of getClubProgressCategories(athlete.category)) categories.add(category);
       clubCategories.set(club, categories);
     }
 
