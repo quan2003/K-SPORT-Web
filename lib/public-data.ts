@@ -4,7 +4,7 @@ type NextFetchRequestConfig = { revalidate?: number | false; tags?: string[]; in
 export type EventStatus = "Đang diễn ra" | "Sắp diễn ra" | "Đã kết thúc";
 
 export type TournamentEvent = { slug: string; name: string; discipline: string; location: string; date: string; endDate: string; status: EventStatus; categories: string[]; description?: string; image?: string };
-export type Match = { id: string; time: string; date: string; tatami: string; category: string; red: string; blue: string; redScore?: number; blueScore?: number; state: "Sắp diễn ra" | "Đang thi đấu" | "Đã kết thúc"; eventSlug?: string; eventName?: string };
+export type Match = { id: string; time: string; date: string; tatami: string; category: string; red: string; blue: string; redAthleteId?: string; blueAthleteId?: string; redScore?: number; blueScore?: number; state: "Sắp diễn ra" | "Đang thi đấu" | "Đã kết thúc"; eventSlug?: string; eventName?: string };
 export type Athlete = { id: string; athleteCode?: string; name: string; clubId?: string; club: string; eventId?: string; eventSlug?: string; category: string; country?: string; gender?: "male" | "female" | "other"; birthYear?: string; totalMatches?: number; wins?: number; winRate?: number | null; publicResult?: string; image?: string; photoUrl?: string };
 export type AthleteDirectoryEntry = Athlete & { categories: string[]; sourceIds: string[] };
 export type Club = { id: string; name: string; region: string; athleteCount?: number };

@@ -37,12 +37,9 @@ export default async function AthleteDetail({ params, searchParams }: { params: 
   const athleteIndex = orderedAthletes.findIndex((item) => item.sourceIds.includes(athlete.id));
   const previousAthlete = athleteIndex > 0 ? orderedAthletes[athleteIndex - 1] : null;
   const nextAthlete = athleteIndex >= 0 && athleteIndex < orderedAthletes.length - 1 ? orderedAthletes[athleteIndex + 1] : null;
-  const athleteNameClean = athlete.name.trim().toLocaleLowerCase("vi");
   const athleteMatches = sortMatches(
     schedule.filter((match) => {
-      const red = match.red?.trim().toLocaleLowerCase("vi") || "";
-      const blue = match.blue?.trim().toLocaleLowerCase("vi") || "";
-      return red.includes(athleteNameClean) || blue.includes(athleteNameClean);
+      return match.redAthleteId === athlete.id || match.blueAthleteId === athlete.id;
     })
   );
   const rankingEntries = ranking
