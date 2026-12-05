@@ -12016,7 +12016,35 @@ a:hover { opacity: .78; }
   outline-offset: 1px;
 }
 
+.btc-progress-toggle-all,
+.btc-progress-toggle {
+  min-height: 36px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  background: #fff;
+  color: #1e3a5f;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 6px 10px;
+}
+
+.btc-progress-toggle:hover,
+.btc-progress-toggle-all:hover { background: #f1f5f9; }
+.btc-progress-toggle:focus-visible,
+.btc-progress-toggle-all:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.32); outline-offset: 1px; }
+
+.btc-club-progress-detail td {
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+}
+
+.btc-club-progress-detail td:last-child { padding-left: 26px; }
+
 @media (max-width: 720px) {
+  .btc-progress-toggle-all { width: 100%; margin-top: 10px; }
+
   .btc-progress-filters { grid-template-columns: 1fr; }
 
   .btc-club-progress-table tfoot,

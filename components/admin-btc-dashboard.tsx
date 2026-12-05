@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PublicSession } from "@/lib/auth";
@@ -393,6 +393,7 @@ export function AdminBtcDashboard({
   const [clubProgressDate, setClubProgressDate] = useState("");
   const [clubProgressSession, setClubProgressSession] = useState<"" | ClubProgressSession>("");
   const [clubProgressCategory, setClubProgressCategory] = useState("");
+  const [expandedClubProgress, setExpandedClubProgress] = useState<Set<string>>(() => new Set());
   const [medalTypeFilter, setMedalTypeFilter] = useState<"all" | "kata" | "kumite">("all");
   const [medalGenderFilter, setMedalGenderFilter] = useState<"all" | "male" | "female">("all");
   const [medalTally, setMedalTally] = useState<OrganizerMedalTally | null>(null);
@@ -901,6 +902,7 @@ export function AdminBtcDashboard({
 
   const clubCompetitionProgress = clubProgressData.rows;
   const clubProgressPendingCategories = clubProgressData.pendingCategories;
+  const allClubProgressExpanded = clubCompetitionProgress.length > 0 && clubCompetitionProgress.every((row) => expandedClubProgress.has(row.club));
 
   const clubProgressTotals = useMemo(
     () => clubCompetitionProgress.reduce(
@@ -2362,6 +2364,17 @@ export function AdminBtcDashboard({
                 <h3>TIẾN ĐỘ THI ĐẤU THEO CLB/ĐỘI</h3>
                 <p>Mỗi nội dung có VĐV/đội của CLB được tính một lần. Khi chọn ngày hoặc buổi, bảng chỉ tính các nội dung đã xếp trong phạm vi đó.</p>
               </div>
+              {clubCompetitionProgress.length > 0 && (
+                <button
+                  type="button"
+                  className="btc-progress-toggle-all"
+                  onClick={() => setExpandedClubProgress(
+                    allClubProgressExpanded ? new Set() : new Set(clubCompetitionProgress.map((row) => row.club)),
+                  )}
+                >
+                  {allClubProgressExpanded ? "Thu gọn tất cả" : "Mở tất cả"}
+                </button>
+              )}
             </div>
             <div className="btc-progress-filters" aria-label="Lọc tiến độ CLB và đội">
               <label>
@@ -2411,22 +2424,47 @@ export function AdminBtcDashboard({
                       <th>Tham gia</th>
                       <th>Đã xong</th>
                       <th>Còn thi</th>
-                      <th>Nội dung chưa xong</th>
+                      <th>Nội dung chưa đánh</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {clubCompetitionProgress.map((row, index) => (
-                      <tr key={row.club}>
-                        <td data-label="TT">{index + 1}</td>
-                        <td data-label="Đơn vị / CLB"><strong>{row.club}</strong></td>
-                        <td data-label="Tham gia" className="btc-number-cell">{count.format(row.total)}</td>
-                        <td data-label="Đã xong" className="btc-number-cell">{count.format(row.completed)}</td>
-                        <td data-label="Còn thi" className="btc-number-cell"><strong>{count.format(row.pending)}</strong></td>
-                        <td data-label="Nội dung chưa xong">
-                          {row.pendingNames.length > 0 ? row.pendingNames.join(" · ") : "Đã hoàn tất"}
-                        </td>
-                      </tr>
-                    ))}
+                    {clubCompetitionProgress.map((row, index) => {
+                      const expanded = expandedClubProgress.has(row.club);
+                      return (
+                        <Fragment key={row.club}>
+                          <tr>
+                            <td data-label="TT">{index + 1}</td>
+                            <td data-label="Đơn vị / CLB"><strong>{row.club}</strong></td>
+                            <td data-label="Tham gia" className="btc-number-cell">{count.format(row.total)}</td>
+                            <td data-label="Đã xong" className="btc-number-cell">{count.format(row.completed)}</td>
+                            <td data-label="Còn thi" className="btc-number-cell"><strong>{count.format(row.pending)}</strong></td>
+                            <td data-label="Nội dung chưa đánh">
+                              {row.pending > 0 ? (
+                                <button
+                                  type="button"
+                                  className="btc-progress-toggle"
+                                  aria-expanded={expanded}
+                                  onClick={() => setExpandedClubProgress((current) => {
+                                    const next = new Set(current);
+                                    if (next.has(row.club)) next.delete(row.club);
+                                    else next.add(row.club);
+                                    return next;
+                                  })}
+                                >
+                                  {expanded ? "Thu gọn" : `Mở ${count.format(row.pending)} nội dung`}
+                                </button>
+                              ) : "Đã hoàn tất"}
+                            </td>
+                          </tr>
+                          {expanded && row.pendingNames.map((category, categoryIndex) => (
+                            <tr key={`${row.club}-${category}`} className="btc-club-progress-detail">
+                              <td data-label="TT">{categoryIndex + 1}</td>
+                              <td colSpan={5} data-label="Nội dung chưa đánh">{category}</td>
+                            </tr>
+                          ))}
+                        </Fragment>
+                      );
+                    })}
                   </tbody>
                   <tfoot>
                     <tr>
