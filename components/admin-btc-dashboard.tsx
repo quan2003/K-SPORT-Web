@@ -14,7 +14,7 @@ type BtcTab =
   | "by-category"
   | "medals"
   | "overview"
-  | "tatami"
+  | "club-progress"
   | "badges";
 
 type BadgeRole = "athlete" | "coach";
@@ -86,6 +86,30 @@ function inferGenderFromCategory(category?: string): "male" | "female" | "unknow
 function isTeamCategory(category?: string): boolean {
   const cat = String(category || "").toLowerCase();
   return /đồng đội|hỗn hợp|team/.test(cat);
+}
+
+type ClubProgressSession = "morning" | "afternoon" | "evening" | "unspecified";
+
+function getClubProgressSession(match: Match): ClubProgressSession {
+  const hour = Number.parseInt(String(match.time || "").split(":")[0] || "", 10);
+  if (!Number.isFinite(hour)) return "unspecified";
+  if (hour < 12) return "morning";
+  if (hour < 17) return "afternoon";
+  return "evening";
+}
+
+function getClubProgressSessionLabel(session: ClubProgressSession): string {
+  if (session === "morning") return "Buổi sáng";
+  if (session === "afternoon") return "Buổi chiều";
+  if (session === "evening") return "Buổi tối";
+  return "Chưa có giờ thi";
+}
+
+function formatClubProgressDate(value: string): string {
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
 }
 
 function readStoredFees(eventKey: string): FeeSettings {
@@ -358,7 +382,6 @@ export function AdminBtcDashboard({
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<BtcTab>("delegation");
   const [selectedEventSlug, setSelectedEventSlug] = useState<string>(events[0]?.slug || "");
-  const [selectedTatami, setSelectedTatami] = useState<string>("");
   const [refreshing, setRefreshing] = useState(false);
 
   // Filters & Selections for Club / Category views
@@ -367,6 +390,9 @@ export function AdminBtcDashboard({
   const [categorySearch, setCategorySearch] = useState("");
   const [categoryDiscipline, setCategoryDiscipline] = useState<"all" | "kata" | "kumite">("all");
   const [selectedCategories, setSelectedCategories] = useState<Set<string> | null>(null);
+  const [clubProgressDate, setClubProgressDate] = useState("");
+  const [clubProgressSession, setClubProgressSession] = useState<"" | ClubProgressSession>("");
+  const [clubProgressCategory, setClubProgressCategory] = useState("");
   const [medalTypeFilter, setMedalTypeFilter] = useState<"all" | "kata" | "kumite">("all");
   const [medalGenderFilter, setMedalGenderFilter] = useState<"all" | "male" | "female">("all");
   const [medalTally, setMedalTally] = useState<OrganizerMedalTally | null>(null);
@@ -784,14 +810,108 @@ export function AdminBtcDashboard({
     return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], "vi", { numeric: true }));
   }, [eventMatches]);
 
-  const activeTatamiLabel =
-    selectedTatami && tatamiGroups.some(([l]) => l === selectedTatami)
-      ? selectedTatami
-      : tatamiGroups[0]?.[0] || "";
+  const clubProgressDates = useMemo(
+    () => [...new Set(eventMatches.map((match) => match.date?.trim()).filter((date): date is string => Boolean(date)))].sort(),
+    [eventMatches],
+  );
 
-  const activeTatamiMatches = useMemo(
-    () => tatamiGroups.find(([l]) => l === activeTatamiLabel)?.[1] || [],
-    [tatamiGroups, activeTatamiLabel],
+  const clubProgressSessions = useMemo(() => {
+    const sessions = new Set<ClubProgressSession>();
+    for (const match of eventMatches) {
+      if (clubProgressDate && match.date?.trim() !== clubProgressDate) continue;
+      sessions.add(getClubProgressSession(match));
+    }
+    return ["morning", "afternoon", "evening", "unspecified"].filter((session) => sessions.has(session as ClubProgressSession)) as ClubProgressSession[];
+  }, [clubProgressDate, eventMatches]);
+
+  // A club has a pending competition content when it has at least one entry in
+  // that category and the filtered schedule still has a match to play. This is
+  // counted once per club/category, not once per athlete or match.
+  const clubProgressData = useMemo(() => {
+    const scopedMatches = eventMatches.filter((match) => {
+      if (clubProgressDate && match.date?.trim() !== clubProgressDate) return false;
+      if (clubProgressSession && getClubProgressSession(match) !== clubProgressSession) return false;
+      return true;
+    });
+    const categoryMatches = new Map<string, Match[]>();
+    for (const match of scopedMatches) {
+      const category = match.category?.trim();
+      if (!category) continue;
+      const list = categoryMatches.get(category) || [];
+      list.push(match);
+      categoryMatches.set(category, list);
+    }
+
+    const allCategoryNames = new Set(
+      eventAthletes.map((athlete) => athlete.category?.trim()).filter((category): category is string => Boolean(category)),
+    );
+    const hasScheduleScope = Boolean(clubProgressDate || clubProgressSession);
+    const availableCategories = [...allCategoryNames]
+      .filter((category) => {
+        const matchesInCategory = categoryMatches.get(category) || [];
+        if (hasScheduleScope && matchesInCategory.length === 0) return false;
+        return !matchesInCategory.length || matchesInCategory.some((match) => match.state !== "Đã kết thúc");
+      })
+      .sort((left, right) => left.localeCompare(right, "vi"));
+    const eligibleCategories = new Set(
+      clubProgressCategory ? [clubProgressCategory] : hasScheduleScope ? [...categoryMatches.keys()] : allCategoryNames,
+    );
+    const rows = new Map<string, { club: string; total: number; completed: number; pending: number; pendingNames: string[] }>();
+    const ensureRow = (club: string) => {
+      const normalizedClub = club.trim() || "Đơn vị tự do";
+      const existing = rows.get(normalizedClub);
+      if (existing) return existing;
+      const next = { club: normalizedClub, total: 0, completed: 0, pending: 0, pendingNames: [] as string[] };
+      rows.set(normalizedClub, next);
+      return next;
+    };
+
+    for (const club of clubNames) ensureRow(club);
+
+    const clubCategories = new Map<string, Set<string>>();
+    for (const athlete of eventAthletes) {
+      const club = athlete.club?.trim() || "Đơn vị tự do";
+      const category = athlete.category?.trim();
+      if (!category) continue;
+      const categories = clubCategories.get(club) || new Set<string>();
+      categories.add(category);
+      clubCategories.set(club, categories);
+    }
+
+    for (const [club, categories] of clubCategories) {
+      const row = ensureRow(club);
+      for (const category of categories) {
+        if (!eligibleCategories.has(category)) continue;
+        const matchesInCategory = categoryMatches.get(category) || [];
+        const completed = matchesInCategory.length > 0 && matchesInCategory.every((match) => match.state === "Đã kết thúc");
+        row.total += 1;
+        if (completed) row.completed += 1;
+        else {
+          row.pending += 1;
+          row.pendingNames.push(category);
+        }
+      }
+    }
+
+    const progressRows = [...rows.values()]
+      .filter((row) => row.total > 0)
+      .sort((left, right) => right.pending - left.pending || left.club.localeCompare(right.club, "vi"));
+    return { rows: progressRows, pendingCategories: availableCategories };
+  }, [clubNames, clubProgressCategory, clubProgressDate, clubProgressSession, eventAthletes, eventMatches]);
+
+  const clubCompetitionProgress = clubProgressData.rows;
+  const clubProgressPendingCategories = clubProgressData.pendingCategories;
+
+  const clubProgressTotals = useMemo(
+    () => clubCompetitionProgress.reduce(
+      (totals, row) => ({
+        total: totals.total + row.total,
+        completed: totals.completed + row.completed,
+        pending: totals.pending + row.pending,
+      }),
+      { total: 0, completed: 0, pending: 0 },
+    ),
+    [clubCompetitionProgress],
   );
 
   // Desktop is authoritative for medals. Refresh only while its tab is open;
@@ -1323,7 +1443,6 @@ export function AdminBtcDashboard({
               onChange={(e) => {
                 const nextSlug = e.target.value;
                 setSelectedEventSlug(nextSlug);
-                setSelectedTatami("");
                 setSelectedClubs(null);
                 setSelectedCategories(null);
                 setFeeSettings(readStoredFees(nextSlug || "default"));
@@ -1466,11 +1585,11 @@ export function AdminBtcDashboard({
         <button
           type="button"
           role="tab"
-          aria-selected={activeTab === "tatami"}
-          className={`btc-tab ${activeTab === "tatami" ? "is-active" : ""}`}
-          onClick={() => setActiveTab("tatami")}
+          aria-selected={activeTab === "club-progress"}
+          className={`btc-tab ${activeTab === "club-progress" ? "is-active" : ""}`}
+          onClick={() => setActiveTab("club-progress")}
         >
-          🥋 Lịch &amp; Trận ({eventMatches.length})
+          Tiến độ CLB/đội ({clubProgressTotals.pending})
         </button>
       </div>
 
@@ -2234,62 +2353,90 @@ export function AdminBtcDashboard({
         </div>
       )}
 
-      {/* TAB 6: TATAMI MATCHES */}
-      {activeTab === "tatami" && (
+      {/* TAB: CLUB COMPETITION PROGRESS */}
+      {activeTab === "club-progress" && (
         <div className="btc-tab-content">
-          <div className="btc-tatami-selector">
-            <span>Chọn thảm:</span>
-            {tatamiGroups.map(([label, matches]) => (
-              <button
-                key={label}
-                type="button"
-                className={`btc-tatami-btn ${activeTatamiLabel === label ? "is-selected" : ""}`}
-                onClick={() => setSelectedTatami(label)}
-              >
-                {label} ({matches.length} trận)
-              </button>
-            ))}
-          </div>
-
           <div className="btc-section-card">
             <div className="btc-card-header">
-              <h3>Danh sách trận đấu — {activeTatamiLabel || "Tất cả"}</h3>
+              <div>
+                <h3>TIẾN ĐỘ THI ĐẤU THEO CLB/ĐỘI</h3>
+                <p>Mỗi nội dung có VĐV/đội của CLB được tính một lần. Khi chọn ngày hoặc buổi, bảng chỉ tính các nội dung đã xếp trong phạm vi đó.</p>
+              </div>
             </div>
-            {activeTatamiMatches.length === 0 ? (
-              <p style={{ color: "var(--muted)" }}>Chưa có trận đấu nào trên thảm này.</p>
+            <div className="btc-progress-filters" aria-label="Lọc tiến độ CLB và đội">
+              <label>
+                <span>Ngày thi</span>
+                <select
+                  value={clubProgressDate}
+                  onChange={(event) => {
+                    setClubProgressDate(event.target.value);
+                    setClubProgressSession("");
+                    setClubProgressCategory("");
+                  }}
+                >
+                  <option value="">Tất cả ngày</option>
+                  {clubProgressDates.map((date) => <option key={date} value={date}>{formatClubProgressDate(date)}</option>)}
+                </select>
+              </label>
+              <label>
+                <span>Buổi thi</span>
+                <select
+                  value={clubProgressSession}
+                  onChange={(event) => {
+                    setClubProgressSession(event.target.value as "" | ClubProgressSession);
+                    setClubProgressCategory("");
+                  }}
+                >
+                  <option value="">Tất cả buổi</option>
+                  {clubProgressSessions.map((session) => <option key={session} value={session}>{getClubProgressSessionLabel(session)}</option>)}
+                </select>
+              </label>
+              <label>
+                <span>Nội dung chưa đánh</span>
+                <select value={clubProgressCategory} onChange={(event) => setClubProgressCategory(event.target.value)}>
+                  <option value="">Tất cả nội dung còn thi</option>
+                  {clubProgressPendingCategories.map((category) => <option key={category} value={category}>{category}</option>)}
+                </select>
+              </label>
+            </div>
+            {clubCompetitionProgress.length === 0 ? (
+              <p style={{ color: "var(--muted)" }}>Không có nội dung còn thi phù hợp với bộ lọc đang chọn.</p>
             ) : (
               <div className="admin-table-wrap">
-                <table className="admin-content-table admin-responsive-table">
+                <table className="admin-content-table admin-responsive-table btc-club-progress-table">
                   <thead>
                     <tr>
-                      <th>Thời gian</th>
-                      <th>Nội dung</th>
-                      <th>AKA (Đỏ)</th>
-                      <th>Tỉ số</th>
-                      <th>AO (Xanh)</th>
-                      <th>Trạng thái</th>
+                      <th>TT</th>
+                      <th>Đơn vị / CLB</th>
+                      <th>Tham gia</th>
+                      <th>Đã xong</th>
+                      <th>Còn thi</th>
+                      <th>Nội dung chưa xong</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {activeTatamiMatches.map((m) => (
-                      <tr key={m.id}>
-                        <td data-label="Thời gian">
-                          {m.date} {m.time}
+                    {clubCompetitionProgress.map((row, index) => (
+                      <tr key={row.club}>
+                        <td data-label="TT">{index + 1}</td>
+                        <td data-label="Đơn vị / CLB"><strong>{row.club}</strong></td>
+                        <td data-label="Tham gia" className="btc-number-cell">{count.format(row.total)}</td>
+                        <td data-label="Đã xong" className="btc-number-cell">{count.format(row.completed)}</td>
+                        <td data-label="Còn thi" className="btc-number-cell"><strong>{count.format(row.pending)}</strong></td>
+                        <td data-label="Nội dung chưa xong">
+                          {row.pendingNames.length > 0 ? row.pendingNames.join(" · ") : "Đã hoàn tất"}
                         </td>
-                        <td data-label="Nội dung">
-                          <strong>{m.category}</strong>
-                        </td>
-                        <td data-label="AKA (Đỏ)">{m.red}</td>
-                        <td data-label="Tỉ số">
-                          {typeof m.redScore === "number" && typeof m.blueScore === "number"
-                            ? `${m.redScore} - ${m.blueScore}`
-                            : "—"}
-                        </td>
-                        <td data-label="AO (Xanh)">{m.blue}</td>
-                        <td data-label="Trạng thái">{m.state}</td>
                       </tr>
                     ))}
                   </tbody>
+                  <tfoot>
+                    <tr>
+                      <th colSpan={2}>Tổng cộng</th>
+                      <th className="btc-number-cell">{count.format(clubProgressTotals.total)}</th>
+                      <th className="btc-number-cell">{count.format(clubProgressTotals.completed)}</th>
+                      <th className="btc-number-cell">{count.format(clubProgressTotals.pending)}</th>
+                      <th aria-label="Không áp dụng">—</th>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
             )}

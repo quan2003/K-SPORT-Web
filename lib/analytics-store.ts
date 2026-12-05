@@ -12,6 +12,7 @@ export type SiteAnalyticsSnapshot = {
   uniqueVisitors: number;
   devices: Record<DeviceKind, number>;
   deviceDetails: { label: string; count: number }[];
+  locations: { label: string; count: number }[];
   topPages: { path: string; views: number }[];
   monthlyByYear: Record<number, MonthlyTrafficPoint[]>;
   availableYears: number[];
@@ -30,6 +31,7 @@ type AnalyticsState = {
   sessions: Set<string>;
   devices: Record<DeviceKind, number>;
   deviceLabels: Map<string, number>;
+  locationLabels: Map<string, number>;
   pageCounts: Map<string, number>;
   recentHits: Map<string, number>;
   byYear: Map<number, YearBucket>;
@@ -75,6 +77,7 @@ function getState(): AnalyticsState {
       sessions: new Set<string>(),
       devices: { mobile: 0, desktop: 0, tablet: 0 },
       deviceLabels: new Map<string, number>(),
+      locationLabels: new Map<string, number>(),
       pageCounts: new Map<string, number>(),
       recentHits: new Map<string, number>(),
       byYear: new Map<number, YearBucket>(),
@@ -118,11 +121,15 @@ export function detectDeviceDetails(
   return { kind, label: `${os} · ${browser}` };
 }
 
-function parseStoredDevice(raw: string): { kind: DeviceKind; label?: string } {
-  const [rawKind, rawLabel] = String(raw || "desktop").split("|");
+function parseStoredDevice(raw: string): { kind: DeviceKind; label?: string; location?: string } {
+  const [rawKind, rawLabel, rawLocation] = String(raw || "desktop").split("|");
   const kind: DeviceKind =
     rawKind === "mobile" || rawKind === "tablet" ? rawKind : "desktop";
-  return { kind, label: rawLabel?.trim() || undefined };
+  return {
+    kind,
+    label: rawLabel?.trim() || undefined,
+    location: rawLocation?.trim() || undefined,
+  };
 }
 
 export async function recordSiteVisit(input: {
@@ -130,6 +137,7 @@ export async function recordSiteVisit(input: {
   sessionId: string;
   userAgent: string;
   platformHint?: string;
+  location?: string;
 }) {
   const cleanPath = (input.path || "/").split("?")[0].slice(0, 120) || "/";
   if (cleanPath.startsWith("/admin") || cleanPath.startsWith("/api")) return;
@@ -144,6 +152,7 @@ export async function recordSiteVisit(input: {
   state.recentHits.set(hitKey, nowMs);
 
   const { kind, label } = detectDeviceDetails(input.userAgent, input.platformHint);
+  const location = input.location?.trim().slice(0, 120) || "";
   const { year, monthIndex } = getCurrentVietnamYearMonth();
 
   let bucket = state.byYear.get(year);
@@ -160,6 +169,7 @@ export async function recordSiteVisit(input: {
       state.sessions.add(input.sessionId);
       state.devices[kind] += 1;
       state.deviceLabels.set(label, (state.deviceLabels.get(label) || 0) + 1);
+      if (location) state.locationLabels.set(location, (state.locationLabels.get(location) || 0) + 1);
     }
     const monthSet = bucket.monthlySessions[monthIndex];
     if (monthSet && !monthSet.has(input.sessionId)) {
@@ -181,7 +191,8 @@ export async function recordSiteVisit(input: {
       body: JSON.stringify({
         path: cleanPath,
         session_id: input.sessionId || "anon",
-        device: `${kind}|${label}`,
+        // Kept in the existing field so this enhancement needs no database migration.
+        device: `${kind}|${label}|${location.replaceAll("|", " ")}`,
       }),
       signal: AbortSignal.timeout(3_000),
     });
@@ -219,6 +230,7 @@ export async function getSiteAnalyticsSnapshot(): Promise<SiteAnalyticsSnapshot>
       const sessions = new Set<string>();
       const devices: Record<DeviceKind, number> = { mobile: 0, desktop: 0, tablet: 0 };
       const deviceLabels = new Map<string, number>();
+      const locationLabels = new Map<string, number>();
       const pageCounts = new Map<string, number>();
       const byYear = new Map<number, YearBucket>();
       byYear.set(currentYear, createYearBucket());
@@ -252,6 +264,9 @@ export async function getSiteAnalyticsSnapshot(): Promise<SiteAnalyticsSnapshot>
                   ? "Máy tính bảng"
                   : "Máy tính");
             deviceLabels.set(detailLabel, (deviceLabels.get(detailLabel) || 0) + 1);
+            if (parsed.location) {
+              locationLabels.set(parsed.location, (locationLabels.get(parsed.location) || 0) + 1);
+            }
           }
           bucket.monthlySessions[monthIndex]?.add(sid);
         }
@@ -278,12 +293,17 @@ export async function getSiteAnalyticsSnapshot(): Promise<SiteAnalyticsSnapshot>
         .sort((a, b) => b[1] - a[1])
         .slice(0, 6)
         .map(([label, count]) => ({ label, count }));
+      const locations = [...locationLabels.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([label, count]) => ({ label, count }));
 
       return {
         pageviews: rows.length,
         uniqueVisitors: sessions.size,
         devices,
         deviceDetails,
+        locations,
         topPages,
         monthlyByYear,
         availableYears,
@@ -322,12 +342,17 @@ export async function getSiteAnalyticsSnapshot(): Promise<SiteAnalyticsSnapshot>
     .sort((a, b) => b[1] - a[1])
     .slice(0, 6)
     .map(([label, count]) => ({ label, count }));
+  const locations = [...state.locationLabels.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([label, count]) => ({ label, count }));
 
   return {
     pageviews: state.pageviews,
     uniqueVisitors: state.sessions.size,
     devices: { ...state.devices },
     deviceDetails,
+    locations,
     topPages,
     monthlyByYear,
     availableYears,

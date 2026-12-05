@@ -500,6 +500,31 @@ export function AdminDashboard({ data }: { data: AdminOverviewData }) {
           })()}
         </div>
 
+        <div className="insight-card-v3">
+          <div className="insight-header">
+            <h4>Vị Trí Truy Cập</h4>
+            <span className="insight-tag">Gần đúng</span>
+          </div>
+          {data.analytics.locations.length === 0 ? (
+            <p style={{ color: "var(--muted)", margin: "0.5rem 0 0" }}>
+              Chưa có vị trí từ hạ tầng máy chủ. Dữ liệu sẽ xuất hiện ở lượt truy cập mới.
+            </p>
+          ) : (
+            <ul className="top-pages-list">
+              {data.analytics.locations.map((item, index) => (
+                <li key={item.label}>
+                  <span className="page-rank">{index + 1}</span>
+                  <div className="page-info">
+                    <strong>{item.label}</strong>
+                    <small>Thành phố / tỉnh, xác định theo IP</small>
+                  </div>
+                  <span className="page-views">{count.format(item.count)} người</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
         {/* Top Visited Pages (Real) */}
         <div className="insight-card-v3">
           <div className="insight-header">
