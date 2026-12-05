@@ -281,8 +281,9 @@ async function fetchCollectionFromNetwork<T>(
   apiPath: string,
   revalidate: number,
   allowMissing: boolean,
+  forceFresh = false,
 ): Promise<T[] | null> {
-  if (cache.networkDownUntil > Date.now()) return null;
+  if (!forceFresh && cache.networkDownUntil > Date.now()) return null;
   const inFlightKey = `collection:${apiPath}`;
   const active = cache.inFlight.get(inFlightKey);
   if (active) return (await active) as T[] | null;
@@ -296,7 +297,9 @@ async function fetchCollectionFromNetwork<T>(
       try {
         const response = await fetch(`${baseUrl}${apiPath}`, {
           headers: requestHeaders(),
-          next: { revalidate, internal: true } as NextFetchRequestConfig,
+          ...(forceFresh
+            ? { cache: "no-store" as const }
+            : { next: { revalidate, internal: true } as NextFetchRequestConfig }),
           signal: AbortSignal.timeout(timeoutMs),
         });
         if (allowMissing && response.status === 404) {
@@ -428,6 +431,24 @@ function resolveBannerImageForEvent(event: TournamentEvent, banners: PublicBanne
   return matched?.image ? toAbsolutePublicUrl(matched.image) || matched.image : undefined;
 }
 
+/**
+ * Athlete records are managed in Desktop and can be renamed or deleted during
+ * an event. Do not serve an old directory after a successful cloud sync.
+ */
+async function getLiveCollection<T>(apiPath: string, revalidate = 15): Promise<T[]> {
+  if (!apiBaseUrl) return [];
+  const cache = getCacheState();
+  const staleItems = cache.collections.get(apiPath)?.items as T[] | undefined;
+  cache.collections.delete(apiPath);
+  cache.networkDownUntil = 0;
+
+  const fresh = await fetchCollectionFromNetwork<T>(cache, apiPath, revalidate, false, true);
+  if (fresh) return fresh;
+  if (staleItems) return staleItems;
+  logApiWarning(cache, `[K-SPORT API] Không thể tải dữ liệu mới ${apiPath}.`);
+  return [];
+}
+
 export const getEvents = async () => {
   const [rawEvents, banners] = await Promise.all([
     getCollection<TournamentEvent>("/events"),
@@ -471,7 +492,7 @@ export const getResults = async () => {
 };
 
 export const getAthletes = async () => {
-  const list = (await getCollection<Athlete>("/athletes", 15)).map(normalizeAthlete);
+  const list = (await getLiveCollection<Athlete>("/athletes")).map(normalizeAthlete);
   return list;
 };
 
