@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPublicSession } from "@/lib/auth";
-import { getOrganizerMedalTally } from "@/lib/public-data";
+import { getEvents, getOrganizerMedalTally } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,18 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   }
 
   const { slug } = await params;
-  if (session.role === "btc" && session.tournamentId && session.tournamentId !== slug) {
+  let shouldRestrictToSlug = false;
+  if (session.role === "btc" && session.tournamentId) {
+    // Desktop can send an internal tournament ID while the public site uses a
+    // slug. Restrict only after resolving that assignment to a public event.
+    const assignment = session.tournamentId.trim().toLowerCase();
+    const assignedEvent = (await getEvents()).find((event) =>
+      event.slug.trim().toLowerCase() === assignment ||
+      event.name.trim().toLowerCase() === assignment,
+    );
+    shouldRestrictToSlug = Boolean(assignedEvent && assignedEvent.slug !== slug);
+  }
+  if (shouldRestrictToSlug) {
     return NextResponse.json({ error: "Tài khoản BTC chỉ được xem giải được phân công." }, { status: 403 });
   }
 
