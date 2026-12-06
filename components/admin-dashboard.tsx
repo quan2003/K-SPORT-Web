@@ -112,6 +112,10 @@ export function AdminDashboard({ data }: { data: AdminOverviewData }) {
   const activeBars = chartMode === "visitors" ? visitorBars : chartMode === "events" ? eventBars : tatamiBars;
   const maxBarValue = Math.max(...activeBars.map((b) => b.primary), 1);
   const maxUniqueUsers = Math.max(...visitorBars.map((b) => b.secondary), 1);
+  const totalLocatedVisitors = useMemo(
+    () => data.analytics.locations.reduce((total, location) => total + location.count, 0),
+    [data.analytics.locations],
+  );
 
   const totalMatches = allMatches.length;
 
@@ -503,25 +507,38 @@ export function AdminDashboard({ data }: { data: AdminOverviewData }) {
         <div className="insight-card-v3">
           <div className="insight-header">
             <h4>Vị Trí Truy Cập</h4>
-            <span className="insight-tag">Gần đúng</span>
+            <span className="insight-tag">Ước tính qua IP</span>
           </div>
           {data.analytics.locations.length === 0 ? (
             <p style={{ color: "var(--muted)", margin: "0.5rem 0 0" }}>
               Chưa có vị trí từ hạ tầng máy chủ. Dữ liệu sẽ xuất hiện ở lượt truy cập mới.
             </p>
           ) : (
-            <ul className="top-pages-list">
-              {data.analytics.locations.map((item, index) => (
-                <li key={item.label}>
-                  <span className="page-rank">{index + 1}</span>
-                  <div className="page-info">
-                    <strong>{item.label}</strong>
-                    <small>Thành phố / tỉnh, xác định theo IP</small>
-                  </div>
-                  <span className="page-views">{count.format(item.count)} người</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <p className="location-chart-note">
+                Vị trí là nơi IP kết nối ra Internet, không phải GPS. VPN, proxy và bot có thể hiện quốc gia khác.
+              </p>
+              <ul className="location-chart" aria-label="Biểu đồ lượt người dùng theo vị trí IP ước tính">
+                {data.analytics.locations.map((item, index) => (
+                  <li key={item.label}>
+                    <div className="location-chart-label">
+                      <span className="page-rank">{index + 1}</span>
+                      <strong>{item.label}</strong>
+                    </div>
+                    <div className="location-chart-bar" aria-hidden="true">
+                      <span
+                        className="location-chart-fill"
+                        style={{ width: `${Math.max(4, (item.count / Math.max(totalLocatedVisitors, 1)) * 100)}%` }}
+                      />
+                    </div>
+                    <span className="page-views">
+                      {count.format(item.count)} người
+                      <small>{Math.round((item.count / Math.max(totalLocatedVisitors, 1)) * 100)}%</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
 

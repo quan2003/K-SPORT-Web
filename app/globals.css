@@ -13733,6 +13733,67 @@ button.wkf-auth-google-quick-btn-real svg {
   white-space: nowrap;
 }
 
+.location-chart-note {
+  margin: 0.5rem 0 0.75rem;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.location-chart {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.location-chart li {
+  display: grid;
+  grid-template-columns: minmax(132px, 1fr) minmax(88px, 1.5fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.location-chart-label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.location-chart-label strong {
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.location-chart-bar {
+  height: 9px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.location-chart-fill {
+  display: block;
+  height: 100%;
+  background: #073b7a;
+}
+
+.location-chart .page-views {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+}
+
+.location-chart .page-views small {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 @media (max-width: 1024px) {
   .kpi-strip-v3 {
     grid-template-columns: repeat(2, 1fr);
@@ -13760,6 +13821,11 @@ button.wkf-auth-google-quick-btn-real svg {
 
   .chart-bar-col {
     min-width: 44px;
+  }
+
+  .location-chart li {
+    grid-template-columns: minmax(106px, 1fr) minmax(72px, 1fr) auto;
+    gap: 8px;
   }
 }
 
