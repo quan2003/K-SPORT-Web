@@ -71,6 +71,40 @@ function normalizeClubKey(value: string) {
     .replace(/\s+/g, " ");
 }
 
+function getExistingClubId(clubName: string): string {
+  const key = normalizeClubKey(clubName);
+  const looseKey = key.replace(/[^a-z0-9]+/g, " ").trim();
+  if (!key) return "";
+  try {
+    const map = JSON.parse(localStorage.getItem(CLUB_IDS_STORAGE_KEY) || "{}") as Record<
+      string,
+      string
+    >;
+    if (map[key]) return map[key];
+    const matchedEntry = Object.entries(map).find(
+      ([savedKey]) => savedKey.replace(/[^a-z0-9]+/g, " ").trim() === looseKey,
+    );
+    return matchedEntry ? matchedEntry[1] : "";
+  } catch {
+    return "";
+  }
+}
+
+function saveClubIdMapping(clubName: string, clubId: string) {
+  const key = normalizeClubKey(clubName);
+  if (!key || !clubId) return;
+  try {
+    const map = JSON.parse(localStorage.getItem(CLUB_IDS_STORAGE_KEY) || "{}") as Record<
+      string,
+      string
+    >;
+    map[key] = clubId;
+    localStorage.setItem(CLUB_IDS_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore
+  }
+}
+
 function getOrCreateClubId(clubName: string): string {
   const key = normalizeClubKey(clubName);
   if (!key) return crypto.randomUUID();
@@ -85,6 +119,16 @@ function getOrCreateClubId(clubName: string): string {
     localStorage.setItem(CLUB_IDS_STORAGE_KEY, JSON.stringify(map));
   }
   return map[key];
+}
+
+function formatIsoToVietnameseDate(iso?: string, birthYear?: number): string {
+  const clean = String(iso || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+    const [y, m, d] = clean.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  if (birthYear && Number.isFinite(birthYear)) return String(birthYear);
+  return clean;
 }
 
 function parseVietnameseDate(input: string): string | null {
@@ -191,6 +235,7 @@ export function AthleteRegistrationPortal({
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const [submitting, setSubmitting] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [lastSubmittedAt, setLastSubmittedAt] = useState<string>("");
   const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [tourStep, setTourStep] = useState<number | null>(null);
@@ -199,6 +244,7 @@ export function AthleteRegistrationPortal({
   const athleteSectionRef = useRef<HTMLElement>(null);
   const multiNoticeRef = useRef<HTMLDivElement>(null);
   const rosterSectionRef = useRef<HTMLElement>(null);
+  const hydratedStorageKeyRef = useRef<string | null>(null);
 
   const storageKey = `${DRAFT_STORAGE_PREFIX}${tournament.tournamentId}`;
 
@@ -240,34 +286,39 @@ export function AthleteRegistrationPortal({
   }
 
   useEffect(() => {
+    hydratedStorageKeyRef.current = null;
     const timer = window.setTimeout(() => {
       try {
         const raw = localStorage.getItem(storageKey);
-        if (!raw) return;
-        const parsed = JSON.parse(raw) as {
-          clubName?: string;
-          teamLeader?: string;
-          coach1?: string;
-          coach2?: string;
-          coach3?: string;
-          athletes?: DraftAthlete[];
-        };
-        if (parsed.clubName) {
-          setClubName(parsed.clubName);
+        if (raw) {
+          const parsed = JSON.parse(raw) as {
+            clubName?: string;
+            teamLeader?: string;
+            coach1?: string;
+            coach2?: string;
+            coach3?: string;
+            athletes?: DraftAthlete[];
+          };
+          if (parsed.clubName) {
+            setClubName(parsed.clubName);
+          }
+          if (parsed.teamLeader) setTeamLeader(parsed.teamLeader);
+          if (parsed.coach1) setCoach1(parsed.coach1);
+          if (parsed.coach2) setCoach2(parsed.coach2);
+          if (parsed.coach3) setCoach3(parsed.coach3);
+          if (Array.isArray(parsed.athletes)) setAthletes(parsed.athletes);
         }
-        if (parsed.teamLeader) setTeamLeader(parsed.teamLeader);
-        if (parsed.coach1) setCoach1(parsed.coach1);
-        if (parsed.coach2) setCoach2(parsed.coach2);
-        if (parsed.coach3) setCoach3(parsed.coach3);
-        if (Array.isArray(parsed.athletes)) setAthletes(parsed.athletes);
       } catch {
         // ignore
+      } finally {
+        hydratedStorageKeyRef.current = storageKey;
       }
     }, 0);
     return () => window.clearTimeout(timer);
   }, [storageKey]);
 
   useEffect(() => {
+    if (hydratedStorageKeyRef.current !== storageKey) return;
     try {
       localStorage.setItem(
         storageKey,
@@ -572,6 +623,109 @@ export function AthleteRegistrationPortal({
       showMessage("error", err instanceof Error ? err.message : "Lỗi nộp danh sách.");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleRestoreFromCloud() {
+    const trimmedClub = clubName.trim();
+    if (!trimmedClub) {
+      showMessage(
+        "error",
+        "Vui lòng nhập Tên CLB / Đơn vị đã nộp trước đó rồi bấm Tải lại danh sách.",
+      );
+      return;
+    }
+
+    if (
+      athletes.length > 0 &&
+      !window.confirm(
+        `Thay thế ${athletes.length} VĐV đang nhập tạm bằng danh sách đã nộp trên hệ thống của "${trimmedClub}"?`,
+      )
+    ) {
+      return;
+    }
+
+    setRestoring(true);
+    setNotice(null);
+    try {
+      const existingClubId = getExistingClubId(trimmedClub);
+      const res = await fetch("/api/registration/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tournamentId: tournament.tournamentId,
+          clubName: trimmedClub,
+          clubId: existingClubId,
+          coachName: coach1.trim(),
+        }),
+      });
+      const result = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        message?: string;
+        clubName?: string;
+        clubId?: string;
+        teamLeaderName?: string;
+        coachName?: string;
+        additionalCoaches?: string[];
+        athletes?: RegistrationAthletePayload[];
+        localTime?: string;
+      };
+
+      if (!res.ok || !result.ok) {
+        throw new Error(result.message || "Không thể khôi phục danh sách đã nộp.");
+      }
+
+      const restoredClubName = result.clubName || trimmedClub;
+      if (result.clubId) {
+        saveClubIdMapping(restoredClubName, result.clubId);
+      }
+
+      const categoryMap = new Map(
+        (tournament.events || []).map((ev) => [ev.id, ev]),
+      );
+      const restoredAthletes: DraftAthlete[] = (result.athletes || []).map((a) => {
+        const cat = categoryMap.get(a.eventId);
+        const birthDateIso =
+          parseVietnameseDate(a.birthDate) ||
+          (a.birthYear ? `${a.birthYear}-01-01` : "");
+        return {
+          localId: crypto.randomUUID(),
+          athleteId: a.athleteId || a.id || crypto.randomUUID(),
+          name: a.name,
+          gender: a.gender === "female" ? "female" : "male",
+          birthDateStr: formatIsoToVietnameseDate(a.birthDate, a.birthYear),
+          birthDateIso,
+          eventId: a.eventId,
+          eventName: a.eventName || cat?.name || "",
+          eventType: cat?.type,
+          weight: a.weight ? String(a.weight) : "",
+          isTeam: Boolean(a.isTeam ?? cat?.isTeamEvent),
+          teamCode: a.teamCode || "",
+          school: a.school || undefined,
+          athleteClass: a.athleteClass || undefined,
+          photoStatus: a.photoStatus,
+        };
+      });
+
+      setClubName(restoredClubName);
+      setTeamLeader(result.teamLeaderName || "");
+      setCoach1(result.coachName || "");
+      setCoach2(result.additionalCoaches?.[0] || "");
+      setCoach3(result.additionalCoaches?.[1] || "");
+      setAthletes(restoredAthletes);
+      if (result.localTime) setLastSubmittedAt(result.localTime);
+
+      showMessage(
+        "success",
+        `Đã khôi phục ${restoredAthletes.length} lượt VĐV của "${restoredClubName}" từ hệ thống BTC. Bạn có thể bấm Sửa từng VĐV để bổ sung Trường/Lớp rồi bấm Nộp danh sách cho BTC lại.`,
+      );
+    } catch (err) {
+      showMessage(
+        "error",
+        err instanceof Error ? err.message : "Không thể khôi phục danh sách.",
+      );
+    } finally {
+      setRestoring(false);
     }
   }
 
@@ -888,6 +1042,29 @@ export function AthleteRegistrationPortal({
                         style={inputStyle}
                       />
                     </div>
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.65rem", paddingTop: "0.35rem", borderTop: "1px dashed #e2e8f0" }}>
+                    <span style={{ fontSize: "0.82rem", color: "#475569", flex: "1 1 200px" }}>
+                      Đã nộp trước đó nhưng mất danh sách trên trình duyệt? Nhập <strong>Tên CLB</strong> (thêm <strong>HLV chính</strong> nếu đổi máy) rồi tải lại:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleRestoreFromCloud}
+                      disabled={restoring || submitting}
+                      style={{
+                        minHeight: "38px",
+                        padding: "0.4rem 0.9rem",
+                        borderRadius: "8px",
+                        border: "1px solid #0284c7",
+                        background: "#f0f9ff",
+                        color: "#0369a1",
+                        fontSize: "0.85rem",
+                        fontWeight: 700,
+                        cursor: restoring ? "wait" : "pointer",
+                      }}
+                    >
+                      {restoring ? "Đang tải lại..." : "↺ Tải lại danh sách đã nộp"}
+                    </button>
                   </div>
                 </div>
             </section>
@@ -1432,7 +1609,7 @@ export function AthleteRegistrationPortal({
                   Danh sách đoàn đang trống
                 </p>
                 <p style={{ margin: 0, fontSize: "0.9rem" }}>
-                  Nhập thông tin CLB ở bước 1 và thêm từng VĐV ở bước 2 bên cạnh.
+                  Nhập thông tin CLB ở bước 1 và thêm từng VĐV ở bước 2 bên cạnh, hoặc bấm <strong>↺ Tải lại danh sách đã nộp</strong> nếu đoàn đã gửi trước đó.
                 </p>
               </div>
             ) : (
