@@ -1,0 +1,1811 @@
+.page{--red:#d50b27;--blue:#073b7a;--navy:#061a34;--ink:#111820;--muted:#536071;--surface:#eef2f6;color:var(--ink);background:#fff;overflow:hidden}.page :global(*){box-sizing:border-box}.page :global(a),.page :global(button){touch-action:manipulation;-webkit-tap-highlight-color:rgba(213,11,39,.2)}.page :global(h1),.page :global(h2),.page :global(h3){font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;text-wrap:balance}.page :global([id]){scroll-margin-top:80px}.page :global(a:focus-visible){outline:3px solid var(--red);outline-offset:4px}
+.page :global(.cs-header){height:82px;width:min(calc(100% - 48px),1360px);margin:auto;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:20}.page :global(.cs-brand){width:188px;min-height:44px;display:flex;align-items:center}.page :global(.cs-brand img){width:100%;height:auto}.page :global(nav){display:flex;gap:38px}.page :global(nav a),.page :global(.cs-text-link){color:inherit;font-weight:600;text-decoration:none}.page :global(nav a){text-transform:uppercase;font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.page :global(.cs-hero){min-height:calc(100svh - 82px);display:grid;grid-template-columns:minmax(0,52%) minmax(0,48%)}.page :global(.cs-hero-copy){padding:clamp(64px,8vh,100px) max(32px,calc((100vw - 1360px)/2 + 24px)) clamp(90px,13vh,145px);padding-right:clamp(40px,5vw,78px);display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}.page :global(h1){font-size:clamp(5.1rem,8vw,9.2rem);line-height:.78;letter-spacing:-.045em;margin:0;color:var(--navy)}.page :global(.cs-hero-title){font:700 clamp(2.6rem,3.65vw,4.5rem)/.88 "Barlow Condensed",sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin:28px 0 0;max-width:760px}.page :global(.cs-launch-line){font-size:clamp(17px,1.3vw,20px);font-weight:500;margin:30px 0 0;padding-left:34px;position:relative}.page :global(.cs-launch-line)::before{content:"";position:absolute;left:0;top:.25em;width:20px;height:18px;background:var(--red);transform:skewX(-22deg)}.page :global(.cs-launch-line strong){color:var(--red)}.page :global(.cs-hero-lead){font-size:clamp(17px,1.35vw,20px);line-height:1.55;max-width:650px;margin:28px 0 0}.page :global(.cs-hero-actions){margin-top:34px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}.page :global(.cs-button){min-height:56px;display:inline-flex;align-items:center;justify-content:center;padding:0 30px;font-weight:700;text-decoration:none;text-transform:uppercase;transform:skewX(-8deg)}.page :global(.cs-button-primary){background:var(--blue);color:#fff}.page :global(.cs-button-light){background:#fff;color:var(--navy)}
+.page :global(.cs-scoreboard){background:var(--red);position:relative;overflow:hidden;isolation:isolate;min-width:0;display:flex;align-items:center;padding:110px clamp(26px,4vw,70px)}.page :global(.cs-scoreboard)::before{content:"";position:absolute;inset:auto 0 0;height:22%;background:var(--navy);clip-path:polygon(0 44%,100% 0,100% 100%,0 100%);z-index:-1}.page :global(.cs-scoreboard-top){position:absolute;inset:28px clamp(26px,4vw,70px) auto;display:flex;justify-content:space-between;color:#fff;font-weight:600;z-index:3}.page :global(.cs-arena-ring){position:absolute;width:min(58vw,780px);aspect-ratio:1;border:clamp(70px,8vw,132px) solid #fff;border-radius:50%;left:7%;top:50%;transform:translateY(-53%);z-index:-1}.page :global(.cs-countdown-panel){width:calc(100% + clamp(26px,4vw,70px));margin-left:clamp(-40px,-2vw,-18px);background:var(--navy);color:#fff;padding:25px 0 22px clamp(28px,3vw,52px);position:relative}.page :global(.cs-countdown-panel)::before{content:"";position:absolute;left:-30px;top:0;border-style:solid;border-width:0 30px 100px 0;border-color:transparent var(--navy) transparent transparent}.page :global(.cs-countdown-panel>p){margin:0 0 16px;font-weight:600;text-transform:uppercase}.page :global(.cs-countdown){display:grid;grid-template-columns:repeat(4,minmax(72px,1fr))}.page :global(.cs-time){min-width:0;padding:4px 14px;position:relative}.page :global(.cs-time:not(:last-child))::after{content:"";position:absolute;right:0;top:4px;width:2px;height:78%;background:#fff}.page :global(.cs-time strong){display:block;font:700 clamp(3.2rem,5vw,6.4rem)/.78 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.page :global(.cs-time span){display:block;margin-top:13px;font-size:13px;font-weight:600;text-transform:uppercase}.page :global(.cs-countdown-panel small){display:block;margin-top:18px;font-size:13px}.page :global(.cs-final-message){font:700 clamp(2.4rem,4vw,4.8rem)/.9 "Barlow Condensed",sans-serif;text-transform:uppercase;padding-right:24px}
+.page :global(.cs-features){background:var(--navy);color:#fff;padding:clamp(100px,11vw,168px) max(24px,calc((100vw - 1360px)/2))}.page :global(.cs-section-intro){display:grid;grid-template-columns:5fr 4fr;gap:16.66%;align-items:end;margin-bottom:90px}.page :global(h2){font-size:clamp(3.6rem,6.3vw,7.4rem);line-height:.82;letter-spacing:-.035em;margin:0}.page :global(.cs-section-intro>p){font-size:19px;line-height:1.55;margin:0}.page :global(.cs-feature-list){display:grid;gap:12px}.page :global(.cs-feature-list article){display:grid;grid-template-columns:minmax(230px,4fr) 7fr;gap:7%;align-items:center;min-height:106px;padding-left:clamp(20px,4vw,58px);position:relative}.page :global(.cs-feature-list article:nth-child(odd)){background:var(--red);margin-right:12%}.page :global(.cs-feature-list article:nth-child(even)){background:var(--blue);margin-left:12%}.page :global(.cs-feature-list article)::after{content:"";position:absolute;right:-54px;top:0;border-style:solid;border-width:53px 0 53px 54px;border-color:transparent transparent transparent currentColor;color:var(--red)}.page :global(.cs-feature-list article:nth-child(even))::after{right:auto;left:-54px;border-width:53px 54px 53px 0;border-color:transparent var(--blue) transparent transparent;color:transparent}.page :global(.cs-feature-list article>span){display:none}.page :global(.cs-feature-list h3){font-size:clamp(2rem,3vw,3.3rem);line-height:.9;margin:0}.page :global(.cs-feature-list p){font-size:17px;line-height:1.45;margin:0;padding:20px 28px 20px 0;max-width:680px}
+.page :global(.cs-pricing){padding:clamp(105px,11vw,170px) max(24px,calc((100vw - 1360px)/2));display:grid;grid-template-columns:4fr 8fr;gap:7%}.page :global(.cs-pricing-heading h2){color:var(--navy)}.page :global(.cs-pricing-heading h2)::after{content:"";display:block;width:128px;height:16px;background:var(--red);margin-top:28px;transform:skewX(-20deg)}.page :global(.cs-pricing-heading p){font-size:18px;line-height:1.5;max-width:280px}.page :global(table){width:100%;border-collapse:collapse;font-size:clamp(16px,1.3vw,19px);border-top:8px solid var(--navy)}.page :global(th),.page :global(td){padding:26px 20px;text-align:left;border-bottom:2px solid var(--navy)}.page :global(thead th){font:600 16px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--muted)}.page :global(tbody th){font:700 clamp(1.6rem,2.5vw,2.8rem)/1 "Barlow Condensed",sans-serif;text-transform:uppercase}.page :global(tbody td){font:700 clamp(1.45rem,2.3vw,2.6rem)/1 "Barlow Condensed",sans-serif;color:var(--navy);font-variant-numeric:tabular-nums}.page :global(.cs-price-note){line-height:1.55;color:var(--muted);margin:25px 0 0;max-width:760px}
+.page :global(.cs-offer){min-height:88svh;background:var(--red);color:#fff;display:grid;grid-template-columns:5fr 7fr;gap:8.33%;align-items:center;padding:clamp(90px,10vw,150px) max(24px,calc((100vw - 1360px)/2))}.page :global(.cs-offer-mark){width:min(32vw,440px);aspect-ratio:1;border:clamp(46px,5vw,78px) solid #fff;border-radius:50%;position:relative}.page :global(.cs-offer-mark)::after{content:"";position:absolute;width:38%;height:38%;background:var(--navy);left:31%;top:31%;transform:rotate(45deg)}.page :global(.cs-offer-mark span){display:none}.page :global(.cs-offer-policy){font:700 clamp(2rem,3.4vw,4rem)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:24px 0}.page :global(.cs-offer div:last-child>p:last-of-type){font-size:19px;line-height:1.6;max-width:720px}.page :global(.cs-offer .cs-button){margin-top:26px}
+.page :global(.cs-contact){padding:clamp(105px,11vw,170px) max(24px,calc((100vw - 1360px)/2));display:grid;grid-template-columns:6fr 6fr;gap:8.33%}.page :global(.cs-contact>div p){font-size:19px;line-height:1.55;max-width:600px}.page :global(address){font-style:normal}.page :global(address a),.page :global(address p){min-height:100px;padding:19px 26px;display:flex;flex-direction:column;justify-content:center;color:inherit;text-decoration:none;font:700 clamp(1.7rem,2.8vw,3.2rem)/1 "Barlow Condensed",sans-serif;margin:0;text-transform:uppercase}.page :global(address a:nth-child(odd)){background:var(--surface)}.page :global(address a:nth-child(even)),.page :global(address p){background:var(--navy);color:#fff}.page :global(address span){font:600 13px/1.2 Barlow,sans-serif;text-transform:uppercase;margin-bottom:8px}
+.page :global(.cs-footer){background:var(--navy);color:#fff;padding:12px 12px 36px}.page :global(.cs-footer-wordmark){display:grid;grid-template-columns:2fr 5fr 3fr;gap:12px;min-height:38svh}.page :global(.cs-footer-wordmark span){display:flex;align-items:flex-end;padding:24px 18px;background:#fff;color:var(--navy);font:700 clamp(4.5rem,12vw,12rem)/.72 "Barlow Condensed",sans-serif;overflow:hidden}.page :global(.cs-footer-wordmark span:first-child){background:var(--red);color:#fff}.page :global(.cs-footer-wordmark span:last-child){background:var(--blue);color:#fff}.page :global(.cs-footer-bottom){width:min(calc(100% - 36px),1320px);margin:34px auto 0}.page :global(.cs-footer-bottom p){margin:0;color:#d5dce5}
+@media(hover:hover){.page :global(a){transition:transform .18s ease,color .18s ease,background-color .18s ease}.page :global(.cs-button:hover){transform:skewX(-8deg) translateY(-3px)}.page :global(nav a:hover){color:var(--red)}}
+@media(max-width:900px){.page :global(.cs-header){width:calc(100% - 32px);height:72px}.page :global(.cs-header nav){display:none}.page :global(.cs-hero){grid-template-columns:1fr}.page :global(.cs-hero-copy){padding:76px 32px 88px}.page :global(.cs-scoreboard){min-height:520px}.page :global(.cs-arena-ring){width:680px;left:26%}.page :global(.cs-section-intro),.page :global(.cs-pricing),.page :global(.cs-offer),.page :global(.cs-contact){grid-template-columns:1fr;gap:54px}.page :global(.cs-feature-list article){grid-template-columns:3fr 5fr}.page :global(.cs-offer-mark){width:260px}.page :global(.cs-pricing-heading p){max-width:520px}}
+@media(max-width:560px){.page :global(.cs-header){height:68px}.page :global(.cs-brand){width:148px}.page :global(.cs-hero){min-height:auto}.page :global(.cs-hero-copy){padding:60px 16px 72px}.page :global(h1){font-size:20vw}.page :global(.cs-hero-title){font-size:clamp(2.45rem,10.8vw,3.2rem);margin-top:22px}.page :global(.cs-hero-lead){font-size:17px}.page :global(.cs-hero-actions){align-items:stretch;flex-direction:column}.page :global(.cs-text-link){min-height:44px;display:flex;align-items:center}.page :global(.cs-scoreboard){min-height:410px;padding:90px 16px 54px}.page :global(.cs-scoreboard-top){inset:22px 16px auto}.page :global(.cs-arena-ring){width:480px;border-width:72px;left:10%;top:48%}.page :global(.cs-countdown-panel){width:calc(100% + 16px);margin-left:0;padding:22px 0 20px 10px}.page :global(.cs-countdown-panel)::before{display:none}.page :global(.cs-time){padding:4px 6px}.page :global(.cs-time strong){font-size:clamp(2.25rem,12vw,3rem)}.page :global(.cs-time span){font-size:11px}.page :global(.cs-features),.page :global(.cs-pricing),.page :global(.cs-offer),.page :global(.cs-contact){padding:78px 16px}.page :global(h2){font-size:clamp(3rem,14vw,4.25rem)}.page :global(.cs-section-intro){margin-bottom:54px;gap:28px}.page :global(.cs-section-intro>p){font-size:17px}.page :global(.cs-feature-list){gap:8px}.page :global(.cs-feature-list article){grid-template-columns:1fr;gap:6px;min-height:0;padding:22px 20px;margin-left:0!important;margin-right:22px!important}.page :global(.cs-feature-list article:nth-child(even)){margin-left:22px!important;margin-right:0!important}.page :global(.cs-feature-list article)::after{right:-22px;border-width:43px 0 43px 22px}.page :global(.cs-feature-list article:nth-child(even))::after{left:-22px;border-width:43px 22px 43px 0}.page :global(.cs-feature-list h3){font-size:2rem}.page :global(.cs-feature-list p){font-size:15px;padding:0}.page :global(table),.page :global(tbody),.page :global(tr),.page :global(th),.page :global(td){display:block}.page :global(thead){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.page :global(tbody tr){padding:20px 0;border-bottom:2px solid var(--navy)}.page :global(th),.page :global(td){border:0;padding:5px 0}.page :global(tbody td){display:flex;justify-content:space-between}.page :global(tbody td:first-of-type)::before{content:"Tự vận hành";font:500 14px Barlow,sans-serif}.page :global(tbody td:last-of-type)::before{content:"Hỗ trợ tại sân";font:500 14px Barlow,sans-serif}.page :global(.cs-offer){min-height:auto}.page :global(.cs-offer-mark){width:180px;border-width:34px}.page :global(.cs-contact){gap:36px}.page :global(address a),.page :global(address p){min-height:84px;font-size:1.8rem}.page :global(.cs-footer){padding:8px 8px 28px}.page :global(.cs-footer-wordmark){grid-template-columns:1fr 2fr;gap:8px;min-height:auto}.page :global(.cs-footer-wordmark span){font-size:21vw;padding:14px 8px}.page :global(.cs-footer-wordmark span:last-child){grid-column:1/-1;font-size:22vw}.page :global(.cs-footer-bottom){width:calc(100% - 16px);margin-top:26px}}
+@media(prefers-reduced-motion:no-preference){.page :global(.cs-hero-copy>*),.page :global(.cs-countdown-panel),.page :global(.cs-section-intro>*),.page :global(.cs-feature-list article),.page :global(.cs-pricing>*),.page :global(.cs-offer>*),.page :global(.cs-contact>*){animation:cs-enter .55s ease-out both}.page :global(.cs-feature-list article:nth-child(even)){animation-delay:.06s}@keyframes cs-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}}@media(prefers-reduced-motion:reduce){.page :global(*){scroll-behavior:auto!important;animation:none!important;transition-duration:.01ms!important}}
+
+/* Vietnamese display type needs more vertical room than unaccented condensed capitals. */
+.page :global(.cs-hero-title){line-height:1}
+.page :global(h2){line-height:.94}
+.page :global(.cs-offer h2){line-height:.98;max-width:760px}
+.page :global(.cs-offer-policy){line-height:1.05}
+
+/* Keep the CTA shape angular without skewing its text. */
+.page :global(.cs-button){padding-right:36px;transform:none;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+@media(hover:hover){.page :global(.cs-button:hover){transform:translateY(-3px)}}
+
+/* The offer is an information chapter, not a second oversized arena symbol. */
+.page :global(.cs-offer){min-height:72svh;background:var(--navy);grid-template-columns:4fr 8fr;position:relative}
+.page :global(.cs-offer)::before{content:"";position:absolute;inset:0 auto 0 0;width:clamp(12px,1.4vw,24px);background:var(--red)}
+.page :global(.cs-offer-mark){width:100%;height:100%;min-height:330px;aspect-ratio:auto;border:0;border-radius:0;background:var(--red);display:flex;align-items:flex-end;padding:clamp(24px,3vw,44px);transform:none;overflow:hidden}
+.page :global(.cs-offer-mark)::before{content:"2026";font:700 clamp(6rem,11vw,11rem)/.72 "Barlow Condensed",sans-serif;letter-spacing:-.05em;color:#fff}
+.page :global(.cs-offer-mark)::after{content:"";width:120px;height:120px;background:var(--navy);right:-60px;top:-60px;left:auto;transform:rotate(45deg)}
+.page :global(.cs-offer .cs-button){background:var(--red);color:#fff}
+@media(max-width:900px){.page :global(.cs-offer){grid-template-columns:1fr}.page :global(.cs-offer-mark){width:100%;min-height:210px}}
+@media(max-width:560px){.page :global(.cs-hero-title){line-height:1.02}.page :global(h2){line-height:.98}.page :global(.cs-offer-mark){min-height:170px}.page :global(.cs-offer-mark)::before{font-size:28vw}}
+.page :global(h1){font-size:clamp(5.1rem,6.4vw,8rem)}
+@media(max-width:560px){.page :global(h1){font-size:20vw}}
+
+/* ==========================================================================
+   COMING SOON — DYNAMIC MOTION, SCROLL PARALLAX & INTERACTIVE CHOREOGRAPHY
+   ========================================================================== */
+.page {
+  overflow: visible;
+  overflow-x: clip;
+  padding-top: 82px;
+  --cs-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --cs-ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.page :global(.cs-scroll-progress) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--red);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Fixed Header with Scroll State & Animated Nav Underline */
+.page :global(.cs-header) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  width: 100%;
+  max-width: none;
+  padding: 0 max(24px, calc((100vw - 1360px) / 2));
+  background: rgba(255, 255, 255, 0.96);
+  transition: box-shadow 240ms ease, background-color 240ms ease;
+}
+
+.page :global(.cs-scoreboard-top span:last-child) {
+  background: var(--navy);
+  color: #ffffff;
+  padding: 4px 12px;
+}
+
+.page :global(.cs-header.is-scrolled) {
+  background: #ffffff;
+  box-shadow: 0 6px 24px rgba(6, 26, 52, 0.08);
+}
+
+.page :global(.cs-header nav a) {
+  position: relative;
+  padding: 8px 0;
+}
+
+.page :global(.cs-header nav a)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--cs-ease-expo);
+}
+
+.page :global(.cs-header nav a:hover)::after,
+.page :global(.cs-header nav a.is-active)::after {
+  transform: scaleX(1);
+}
+
+.page :global(.cs-header nav a.is-active) {
+  color: var(--red);
+}
+
+/* Hero Above-The-Fold Choreography & Parallax */
+.page :global(.cs-arena-ring) {
+  transform: translate3d(
+    calc(var(--cs-mx, 0px) * -0.8),
+    calc(-53% + var(--cs-ring-y, 0px) + var(--cs-my, 0px) * -0.8),
+    0
+  ) rotate(var(--cs-ring-rot, 0deg));
+  transition: transform 180ms var(--cs-ease-soft);
+  will-change: transform;
+}
+
+.page :global(.cs-countdown-panel) {
+  translate: calc(var(--cs-mx, 0px) * 0.45) calc(var(--cs-panel-y, 0px) + var(--cs-my, 0px) * 0.45);
+  transition: translate 180ms var(--cs-ease-soft);
+  will-change: transform, translate;
+}
+
+.page :global(.cs-countdown-panel > p) {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page :global(.cs-countdown-panel > p)::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  display: inline-block;
+  animation: cs-live-blink 1.6s ease-in-out infinite;
+}
+
+.page :global(.cs-digit-tick) {
+  animation: cs-digit-in 220ms var(--cs-ease-expo) both;
+}
+
+/* Interactive Buttons, Feature Ribbons, Pricing Rows & Contact Blocks */
+.page :global(.cs-button) {
+  transition: transform 220ms var(--cs-ease-expo), background-color 180ms ease, color 180ms ease;
+}
+
+.page :global(.cs-button:active) {
+  transform: scale(0.97);
+}
+
+.page :global(.cs-feature-list article) {
+  transition:
+    translate 320ms var(--cs-ease-expo),
+    filter 240ms ease,
+    opacity 620ms var(--cs-ease-expo) var(--cs-delay, 0ms),
+    transform 760ms var(--cs-ease-expo) var(--cs-delay, 0ms);
+}
+
+@media (hover: hover) {
+  .page :global(.cs-feature-list article:nth-child(odd):hover) {
+    translate: 12px 0;
+  }
+  .page :global(.cs-feature-list article:nth-child(even):hover) {
+    translate: -12px 0;
+  }
+  .page :global(.cs-price-table-wrap tbody tr) {
+    transition: background-color 200ms ease, translate 240ms var(--cs-ease-expo), opacity 640ms var(--cs-ease-expo) var(--cs-delay, 0ms), transform 780ms var(--cs-ease-expo) var(--cs-delay, 0ms);
+  }
+  .page :global(.cs-price-table-wrap tbody tr:hover) {
+    background: var(--surface);
+  }
+  .page :global(.cs-contact address a) {
+    position: relative;
+    transition: translate 240ms var(--cs-ease-expo), background-color 200ms ease, color 200ms ease, opacity 640ms var(--cs-ease-expo) var(--cs-delay, 0ms), transform 780ms var(--cs-ease-expo) var(--cs-delay, 0ms);
+  }
+  .page :global(.cs-contact address a:hover) {
+    translate: 8px 0;
+    background: var(--red);
+    color: #ffffff;
+  }
+  .page :global(.cs-footer-wordmark span) {
+    transition: translate 320ms var(--cs-ease-expo), opacity 640ms var(--cs-ease-expo) var(--cs-delay, 0ms), transform 780ms var(--cs-ease-expo) var(--cs-delay, 0ms);
+  }
+  .page :global(.cs-footer-wordmark span:hover) {
+    translate: 0 -6px;
+  }
+}
+
+.page :global(.cs-offer-mark) {
+  translate: 0 var(--cs-offer-y, 0px);
+  will-change: transform, translate;
+}
+
+/* Override the old initial-load cs-enter so sections reveal ON SCROLL instead of off-screen at t=0 */
+@media (prefers-reduced-motion: no-preference) {
+  .page :global(.cs-hero-copy > *) {
+    animation: cs-hero-rise 680ms var(--cs-ease-expo) both;
+  }
+  .page :global(.cs-hero-copy > *:nth-child(1)) { animation-delay: 20ms; }
+  .page :global(.cs-hero-copy > *:nth-child(2)) { animation-delay: 95ms; }
+  .page :global(.cs-hero-copy > *:nth-child(3)) { animation-delay: 165ms; }
+  .page :global(.cs-hero-copy > *:nth-child(4)) { animation-delay: 235ms; }
+  .page :global(.cs-hero-copy > *:nth-child(5)) { animation-delay: 305ms; }
+
+  .page :global(.cs-scoreboard-top) {
+    animation: cs-hero-rise 600ms var(--cs-ease-expo) 80ms both;
+  }
+  .page :global(.cs-countdown-panel) {
+    animation: cs-panel-enter 760ms var(--cs-ease-expo) 150ms both;
+  }
+
+  /* Cancel legacy on-mount animation for below-fold sections (managed by ComingSoonMotion) */
+  .page :global(.cs-section-intro > *),
+  .page :global(.cs-feature-list article),
+  .page :global(.cs-pricing > *),
+  .page :global(.cs-offer > *),
+  .page :global(.cs-contact > *) {
+    animation: none;
+  }
+}
+
+/* Scroll-Triggered States (only hidden while js .cs-motion-ready is active) */
+:global(html.cs-motion-ready) .page :global([data-cs-motion]) {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+:global(html.cs-motion-ready) .page :global([data-cs-motion="rise"]) {
+  transform: translate3d(0, 26px, 0);
+}
+
+:global(html.cs-motion-ready) .page :global([data-cs-motion="slide-right"]) {
+  transform: translate3d(-44px, 0, 0);
+}
+
+:global(html.cs-motion-ready) .page :global([data-cs-motion="slide-left"]) {
+  transform: translate3d(44px, 0, 0);
+}
+
+:global(html.cs-motion-ready) .page :global([data-cs-motion="scale-open"]) {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.94);
+}
+
+:global(html.cs-motion-ready) .page :global([data-cs-motion][data-cs-visible="true"]) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 640ms var(--cs-ease-expo) var(--cs-delay, 0ms),
+    transform 780ms var(--cs-ease-expo) var(--cs-delay, 0ms);
+}
+
+:global(html.cs-motion-ready) .page :global(.cs-offer-mark[data-cs-visible="true"]) {
+  transform: scale(1);
+}
+
+@keyframes cs-hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cs-panel-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(36px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cs-digit-in {
+  from {
+    opacity: 0.85;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cs-live-blink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding-top: 72px;
+  }
+  .page :global(.cs-header) {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding-top: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page :global(.cs-scroll-progress) {
+    display: none !important;
+  }
+  .page :global(.cs-arena-ring) {
+    transform: translateY(-53%) !important;
+  }
+  .page :global(.cs-countdown-panel),
+  .page :global(.cs-offer-mark) {
+    transform: none !important;
+    translate: none !important;
+  }
+  .page :global(.cs-digit-tick),
+  .page :global(.cs-countdown-panel > p)::before {
+    animation: none !important;
+  }
+  :global(html.cs-motion-ready) .page :global([data-cs-motion]) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   TYPOGRAPHY BREATHING ROOM (VIETNAMESE DIACRITICS) & SCOREBOARD POLISH
+   ========================================================================== */
+.page :global(h1) {
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+}
+
+.page :global(.cs-hero-title) {
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin-top: 20px;
+}
+
+.page :global(h2) {
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.page :global(.cs-offer h2) {
+  line-height: 1.1;
+}
+
+.page :global(.cs-offer-policy) {
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+}
+
+.page :global(.cs-feature-list h3) {
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.page :global(.cs-contact > div p),
+.page :global(.cs-pricing-heading p) {
+  margin-top: 22px;
+  line-height: 1.6;
+}
+
+.page :global(.cs-contact address a),
+.page :global(.cs-contact address p) {
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  gap: 6px;
+}
+
+.page :global(.cs-contact address span) {
+  margin-bottom: 2px;
+  letter-spacing: 0.06em;
+  opacity: 0.78;
+}
+
+/* Redesigned Architectural Arena Scoreboard & Countdown Panel */
+.page :global(.cs-scoreboard) {
+  background: var(--red);
+  padding: clamp(92px, 10vh, 120px) clamp(24px, 3.6vw, 56px) clamp(56px, 7vh, 84px);
+  justify-content: center;
+}
+
+.page :global(.cs-scoreboard)::before {
+  height: 12%;
+  opacity: 0.22;
+}
+
+.page :global(.cs-scoreboard-top) {
+  inset: 28px clamp(24px, 3.6vw, 56px) auto;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+
+.page :global(.cs-scoreboard-top span:last-child) {
+  background: var(--navy);
+  color: #ffffff;
+  padding: 5px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page :global(.cs-arena-ring) {
+  width: min(52vw, 640px);
+  border: clamp(32px, 4.5vw, 58px) solid rgba(255, 255, 255, 0.14);
+  left: 50%;
+  top: 52%;
+  margin-left: calc(min(52vw, 640px) * -0.5);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16);
+}
+
+.page :global(.cs-countdown-panel) {
+  width: 100%;
+  max-width: 620px;
+  margin-left: 0;
+  background: var(--navy);
+  color: #ffffff;
+  padding: clamp(24px, 3vw, 38px);
+  border-top: 4px solid #ffffff;
+  box-shadow: 0 22px 48px rgba(4, 16, 33, 0.34);
+}
+
+.page :global(.cs-countdown-panel)::before {
+  display: none;
+}
+
+.page :global(.cs-countdown-panel > p) {
+  margin: 0 0 20px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: #cbd5e1;
+}
+
+.page :global(.cs-countdown) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.2vw, 14px);
+}
+
+.page :global(.cs-time) {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: clamp(14px, 1.8vw, 22px) 8px;
+  text-align: center;
+}
+
+.page :global(.cs-time:not(:last-child))::after {
+  display: none;
+}
+
+.page :global(.cs-time strong) {
+  font-size: clamp(2.4rem, 4.2vw, 4.4rem);
+  line-height: 0.94;
+  color: #ffffff;
+}
+
+.page :global(.cs-time span) {
+  margin-top: 10px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+}
+
+.page :global(.cs-countdown-panel small) {
+  display: block;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+@media (max-width: 560px) {
+  .page :global(.cs-hero-title) {
+    line-height: 1.14;
+  }
+  .page :global(h2) {
+    line-height: 1.12;
+  }
+  .page :global(.cs-scoreboard) {
+    padding: 84px 16px 40px;
+  }
+  .page :global(.cs-arena-ring) {
+    width: 320px;
+    margin-left: -160px;
+    border-width: 28px;
+  }
+  .page :global(.cs-scoreboard-top) {
+    inset: 20px 16px auto;
+  }
+  .page :global(.cs-countdown-panel) {
+    width: 100%;
+    padding: 20px 14px;
+  }
+  .page :global(.cs-countdown) {
+    gap: 6px;
+  }
+  .page :global(.cs-time) {
+    padding: 12px 4px;
+  }
+  .page :global(.cs-time strong) {
+    font-size: clamp(1.9rem, 9.5vw, 2.5rem);
+  }
+  .page :global(.cs-time span) {
+    font-size: 11px;
+  }
+}
+
+/* ==========================================================================
+   CTA EMPHASIS, HIGH-CONTRAST COUNTDOWN LABELS & QUICK-BOOKING MODAL
+   ========================================================================== */
+.page :global(.cs-hero-copy) {
+  padding-top: clamp(48px, 6vh, 76px);
+  padding-bottom: clamp(56px, 8vh, 92px);
+}
+
+.page :global(.cs-button) {
+  border: 0;
+  cursor: pointer;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.page :global(.cs-button svg) {
+  transition: transform 220ms var(--cs-ease-expo);
+}
+
+@media (hover: hover) {
+  .page :global(.cs-button:hover svg) {
+    transform: translateX(4px);
+  }
+}
+
+.page :global(.cs-button-primary) {
+  background: var(--red);
+  color: #ffffff;
+}
+
+@media (hover: hover) {
+  .page :global(.cs-button-primary:hover) {
+    background: #b0081f;
+    box-shadow: 0 12px 26px rgba(213, 11, 39, 0.28);
+  }
+}
+
+.page :global(.cs-text-link) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.5px;
+}
+
+.page :global(.cs-text-link svg) {
+  color: var(--red);
+  flex-shrink: 0;
+}
+
+@media (hover: hover) {
+  .page :global(.cs-text-link:hover) {
+    color: var(--red);
+  }
+}
+
+/* Factual Readiness Strip under Hero Actions */
+.page :global(.cs-hero-pillars) {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid #d5dce5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.page :global(.cs-hero-pillars li) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page :global(.cs-hero-pillars li)::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+/* Balance right scoreboard column vertically & brighten secondary countdown text */
+.page :global(.cs-scoreboard) {
+  padding: clamp(78px, 8vh, 102px) clamp(24px, 3.6vw, 56px) clamp(48px, 6vh, 72px);
+}
+
+.page :global(.cs-countdown-panel > p) {
+  color: #f1f5f9;
+}
+
+.page :global(.cs-time span) {
+  color: #e2e8f0;
+}
+
+.page :global(.cs-countdown-panel small) {
+  color: #e2e8f0;
+}
+
+/* Quick Booking Modal */
+.page :global(.cs-modal-backdrop) {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(6, 26, 52, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: cs-modal-fade 200ms ease-out both;
+}
+
+.page :global(.cs-modal-dialog) {
+  width: min(100%, 540px);
+  background: #ffffff;
+  color: var(--ink);
+  border-top: 5px solid var(--red);
+  padding: clamp(24px, 3.5vw, 34px);
+  box-shadow: 0 28px 64px rgba(4, 16, 33, 0.35);
+  animation: cs-modal-rise 280ms var(--cs-ease-expo) both;
+}
+
+.page :global(.cs-modal-head) {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.page :global(.cs-modal-title) {
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  line-height: 1.05;
+  color: var(--navy);
+  margin: 0 0 8px;
+}
+
+.page :global(.cs-modal-sub) {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.page :global(.cs-modal-close) {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d5dce5;
+  background: #f8fafc;
+  color: var(--navy);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.page :global(.cs-modal-close:hover) {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+.page :global(.cs-modal-form) {
+  display: grid;
+  gap: 16px;
+}
+
+.page :global(.cs-field) {
+  display: grid;
+  gap: 7px;
+}
+
+.page :global(.cs-field label),
+.page :global(.cs-field-label) {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.page :global(.cs-field-hint) {
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.page :global(.cs-modal-mode-row) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.page :global(.cs-modal-mode-btn) {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--navy);
+  font: 700 14px/1.2 Barlow, sans-serif;
+  cursor: pointer;
+}
+
+.page :global(.cs-modal-mode-btn:hover) {
+  border-color: var(--navy);
+}
+
+.page :global(.cs-modal-mode-btn.is-active) {
+  border-color: var(--red);
+  background: var(--red);
+  color: #ffffff;
+}
+
+.page :global(.cs-field label span) {
+  color: var(--red);
+}
+
+.page :global(.cs-field input) {
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.page :global(.cs-field input:focus-visible) {
+  outline: 3px solid rgba(213, 11, 39, 0.25);
+  border-color: var(--red);
+}
+
+.page :global(.cs-modal-error) {
+  margin: 0;
+  padding: 10px 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-left: 3px solid var(--red);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.page :global(.cs-modal-notice) {
+  margin: 0;
+  padding: 10px 12px;
+  background: #eff6ff;
+  color: var(--navy);
+  border-left: 3px solid var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.page :global(.cs-modal-actions) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.page :global(.cs-button-zalo) {
+  background: var(--navy);
+  color: #ffffff;
+  padding: 0 20px;
+}
+
+@media (hover: hover) {
+  .page :global(.cs-button-zalo:hover) {
+    background: var(--blue);
+  }
+}
+
+@keyframes cs-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cs-modal-rise {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@media (max-width: 560px) {
+  .page :global(.cs-modal-actions) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   SCOREBOARD ALIGNMENT, QUIET BACKDROP & HERO BALANCE REFINEMENT
+   ========================================================================== */
+.page :global(.cs-hero) {
+  min-height: calc(100svh - 82px);
+  align-items: stretch;
+}
+
+.page :global(.cs-hero-copy) {
+  padding-top: clamp(32px, 4.5vh, 56px);
+  padding-bottom: clamp(40px, 5.5vh, 68px);
+}
+
+.page :global(.cs-hero-pillars) {
+  margin-top: 22px;
+  padding-top: 16px;
+}
+
+.page :global(.cs-scoreboard) {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px clamp(24px, 3.6vw, 56px) 28px;
+}
+
+.page :global(.cs-scoreboard)::before {
+  display: none;
+}
+
+.page :global(.cs-scoreboard-top) {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+/* Quieter concentric arena motif — thin & subtle so it never competes with text or borders */
+.page :global(.cs-arena-ring) {
+  width: min(44vw, 520px);
+  left: 50%;
+  top: 52%;
+  margin-left: calc(min(44vw, 520px) * -0.5);
+  border: 2px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 0 0 36px rgba(255, 255, 255, 0.035), inset 0 0 0 38px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.page :global(.cs-scoreboard-body) {
+  width: 100%;
+  display: grid;
+  gap: 16px;
+  margin: auto 0;
+  position: relative;
+  z-index: 2;
+}
+
+.page :global(.cs-scoreboard-lead) {
+  margin: 0;
+  font-size: clamp(16px, 1.25vw, 18px);
+  font-weight: 600;
+  line-height: 1.45;
+  color: #ffffff;
+}
+
+.page :global(.cs-countdown-panel) {
+  max-width: none;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 4px solid #ffffff;
+  box-shadow: 0 24px 48px rgba(4, 16, 33, 0.36);
+}
+
+.page :global(.cs-countdown-panel > p)::before {
+  width: 9px;
+  height: 9px;
+  background: #ff4d61;
+}
+
+.page :global(.cs-scoreboard-foot) {
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 900px) {
+  .page :global(.cs-hero) {
+    min-height: auto;
+  }
+  .page :global(.cs-scoreboard) {
+    min-height: auto;
+    padding: 28px 24px 32px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page :global(.cs-scoreboard) {
+    padding: 24px 16px 28px;
+  }
+  .page :global(.cs-scoreboard-top) {
+    inset: auto;
+  }
+  .page :global(.cs-arena-ring) {
+    width: 280px;
+    margin-left: -140px;
+    border-width: 2px;
+  }
+}
+
+/* ==========================================================================
+   PRICING SECTION CLARITY, CONTRAST, COLUMN DESCRIPTIONS & CTA
+   ========================================================================== */
+.page :global(.cs-pricing-effective) {
+  margin: 20px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--navy);
+  max-width: 340px;
+}
+
+.page :global(.cs-pricing-effective strong) {
+  color: var(--red);
+}
+
+.page :global(.cs-pricing-heading .cs-pricing-desc) {
+  margin: 14px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 360px;
+}
+
+.page :global(.cs-price-table-wrap thead th) {
+  vertical-align: top;
+  padding: 20px 20px 18px;
+  color: var(--navy);
+}
+
+.page :global(.cs-th-title) {
+  display: block;
+  font: 700 clamp(18px, 1.45vw, 22px)/1.1 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--navy);
+}
+
+.page :global(.cs-th-sub) {
+  display: block;
+  margin-top: 6px;
+  font: 500 13.5px/1.4 Barlow, sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #334155;
+  max-width: 240px;
+}
+
+.page :global(.cs-price-table-wrap tbody th) {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.page :global(.cs-row-featured) {
+  background: #f4f7fb;
+}
+
+.page :global(.cs-row-featured th) {
+  box-shadow: inset 4px 0 0 var(--red);
+}
+
+.page :global(.cs-row-tag) {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 3px 8px;
+  background: var(--red);
+  color: #ffffff;
+  font: 700 11.5px/1.2 Barlow, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+}
+
+.page :global(.cs-unit) {
+  display: inline-block;
+  margin-left: 5px;
+  font: 500 14px/1 Barlow, sans-serif;
+  color: #475569;
+}
+
+.page :global(.cs-price-notes) {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.page :global(.cs-price-notes .cs-price-note) {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.page :global(.cs-pricing-cta) {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .page :global(.cs-price-table-wrap table),
+  .page :global(.cs-price-table-wrap tbody),
+  .page :global(.cs-price-table-wrap tr),
+  .page :global(.cs-price-table-wrap th),
+  .page :global(.cs-price-table-wrap td) {
+    display: block;
+    width: 100%;
+  }
+
+  .page :global(.cs-price-table-wrap thead) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .page :global(.cs-price-table-wrap tbody tr) {
+    padding: 18px 16px;
+    border-bottom: 2px solid var(--navy);
+  }
+
+  .page :global(.cs-price-table-wrap tbody th) {
+    border: 0;
+    padding: 0 0 10px;
+  }
+
+  .page :global(.cs-row-featured th) {
+    box-shadow: none;
+  }
+
+  .page :global(.cs-row-featured) {
+    border-left: 4px solid var(--red);
+  }
+
+  .page :global(.cs-price-table-wrap tbody td) {
+    border: 0;
+    padding: 6px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .page :global(.cs-price-table-wrap tbody td:first-of-type)::before {
+    content: "Tự vận hành";
+    font: 600 14px Barlow, sans-serif;
+    color: #334155;
+  }
+
+  .page :global(.cs-price-table-wrap tbody td:last-of-type)::before {
+    content: "Hỗ trợ tại sân";
+    font: 600 14px Barlow, sans-serif;
+    color: #334155;
+  }
+
+  .page :global(.cs-pricing-cta) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ==========================================================================
+   OFFICIAL 2027 PRICING SCOPE, ADD-ONS, ESTIMATOR, 2027 POLICY & TERMS
+   ========================================================================== */
+.page :global(.cs-price-table-wrap tbody td) {
+  font-size: clamp(1.25rem, 1.85vw, 1.95rem);
+  white-space: nowrap;
+}
+
+/* Scope of Each Package */
+.page :global(.cs-scope-grid) {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.page :global(.cs-scope-card) {
+  background: var(--surface);
+  border-top: 4px solid var(--navy);
+  padding: 24px 24px 26px;
+}
+
+.page :global(.cs-scope-card.is-onsite) {
+  border-top-color: var(--red);
+}
+
+.page :global(.cs-scope-card h3) {
+  margin: 0 0 14px;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--navy);
+}
+
+.page :global(.cs-scope-card ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.page :global(.cs-scope-card li) {
+  position: relative;
+  padding-left: 18px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.page :global(.cs-scope-card li)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 7px;
+  height: 7px;
+  background: var(--navy);
+}
+
+.page :global(.cs-scope-card.is-onsite li)::before {
+  background: var(--red);
+}
+
+/* Add-on Services */
+.page :global(.cs-addons-box) {
+  margin-top: 22px;
+  background: #ffffff;
+  border: 2px solid var(--navy);
+  padding: 24px;
+}
+
+.page :global(.cs-addons-head) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.page :global(.cs-addons-head h3) {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--navy);
+}
+
+.page :global(.cs-addons-head p) {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.page :global(.cs-addons-rates) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.page :global(.cs-addon-item) {
+  background: var(--surface);
+  padding: 16px;
+  display: grid;
+  gap: 6px;
+}
+
+.page :global(.cs-addon-item span) {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.35;
+}
+
+.page :global(.cs-addon-item strong) {
+  font: 700 22px/1.1 "Barlow Condensed", sans-serif;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.page :global(.cs-addon-item.is-free strong) {
+  color: var(--red);
+}
+
+.page :global(.cs-addons-note) {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* Interactive Fee Estimator */
+.page :global(.cs-estimator) {
+  margin-top: 28px;
+  background: var(--navy);
+  color: #ffffff;
+  border-top: 4px solid var(--red);
+  padding: clamp(22px, 3vw, 30px);
+}
+
+.page :global(.cs-estimator-head h3) {
+  margin: 0 0 6px;
+  font-size: 26px;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.page :global(.cs-estimator-head p) {
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.page :global(.cs-estimator-head strong) {
+  color: #ffffff;
+}
+
+.page :global(.cs-estimator-grid) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.page :global(.cs-estimator-controls) {
+  display: grid;
+  gap: 18px;
+}
+
+.page :global(.cs-est-field) {
+  display: grid;
+  gap: 8px;
+}
+
+.page :global(.cs-est-label-row) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.page :global(.cs-est-field label),
+.page :global(.cs-est-group-label) {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.page :global(.cs-est-val) {
+  font: 700 22px/1 "Barlow Condensed", sans-serif;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.page :global(.cs-est-range-wrap) {
+  display: grid;
+  grid-template-columns: 1fr 94px;
+  gap: 12px;
+  align-items: center;
+}
+
+.page :global(.cs-est-range-wrap input[type="range"]) {
+  width: 100%;
+  accent-color: var(--red);
+  cursor: pointer;
+}
+
+.page :global(.cs-est-num) {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font: 700 16px/1 Barlow, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.page :global(.cs-est-mode-row) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.page :global(.cs-est-mode-btn) {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font: 700 14.5px/1.2 Barlow, sans-serif;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+
+.page :global(.cs-est-mode-btn:hover) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.page :global(.cs-est-mode-btn.is-active) {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+.page :global(.cs-est-row-two) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.page :global(.cs-est-day-hint) {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.page :global(.cs-est-stepper) {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.page :global(.cs-est-stepper button) {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page :global(.cs-est-stepper button:hover) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.page :global(.cs-est-stepper input) {
+  min-height: 44px;
+  width: 100%;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #ffffff;
+  text-align: center;
+  font: 700 16px/1 Barlow, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.page :global(.cs-estimator-summary) {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.page :global(.cs-est-breakdown) {
+  display: grid;
+  gap: 10px;
+}
+
+.page :global(.cs-est-breakdown > div) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.page :global(.cs-est-breakdown strong) {
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.page :global(.cs-est-breakdown > div.is-free strong) {
+  color: #ff6b7d;
+}
+
+.page :global(.cs-est-total) {
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.page :global(.cs-est-total span) {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #cbd5e1;
+}
+
+.page :global(.cs-est-total strong) {
+  font: 700 clamp(1.9rem, 2.8vw, 2.5rem)/1 "Barlow Condensed", sans-serif;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.page :global(.cs-est-disclaimer) {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.page :global(.cs-estimator-summary .cs-button) {
+  width: 100%;
+}
+
+/* Partner & Companion Policy 2027 Section */
+.page :global(.cs-partners) {
+  background: var(--surface);
+  padding: clamp(84px, 9vw, 132px) max(24px, calc((100vw - 1360px) / 2));
+}
+
+.page :global(.cs-partners-inner) {
+  display: grid;
+  gap: 42px;
+}
+
+.page :global(.cs-partners-head) {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: 8%;
+  align-items: end;
+}
+
+.page :global(.cs-partners-head h2) {
+  color: var(--navy);
+}
+
+.page :global(.cs-partners-head p) {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 580px;
+}
+
+.page :global(.cs-partners-grid) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.page :global(.cs-partner-card) {
+  background: #ffffff;
+  border-top: 4px solid var(--navy);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page :global(.cs-partner-card:nth-child(2)) {
+  border-top-color: var(--red);
+}
+
+.page :global(.cs-partner-card:nth-child(3)) {
+  border-top-color: var(--blue);
+}
+
+.page :global(.cs-partner-card h3) {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.08;
+  color: var(--navy);
+}
+
+.page :global(.cs-partner-card ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.page :global(.cs-partner-card li) {
+  position: relative;
+  padding-left: 18px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.page :global(.cs-partner-card li)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 7px;
+  height: 7px;
+  background: var(--red);
+}
+
+/* Terms Accordion */
+.page :global(.cs-terms-box) {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid var(--navy);
+}
+
+.page :global(.cs-terms-toggle) {
+  width: 100%;
+  min-height: 68px;
+  padding: 18px 24px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.page :global(.cs-terms-toggle:hover) {
+  background: #f8fafc;
+}
+
+.page :global(.cs-terms-toggle > div) {
+  display: grid;
+  gap: 4px;
+}
+
+.page :global(.cs-terms-toggle strong) {
+  font: 700 22px/1.15 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.page :global(.cs-terms-toggle span) {
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.page :global(.cs-terms-chevron) {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--navy);
+  transition: transform 220ms var(--cs-ease-expo);
+  flex-shrink: 0;
+}
+
+.page :global(.cs-terms-chevron.is-open) {
+  transform: rotate(180deg);
+}
+
+.page :global(.cs-terms-panel) {
+  display: none;
+  padding: 0 24px 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.page :global(.cs-terms-panel.is-open) {
+  display: block;
+}
+
+.page :global(.cs-terms-list) {
+  margin: 18px 0 0;
+  padding-left: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 32px;
+}
+
+.page :global(.cs-terms-list li) {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+@media (max-width: 960px) {
+  .page :global(.cs-scope-grid),
+  .page :global(.cs-addons-rates),
+  .page :global(.cs-estimator-grid),
+  .page :global(.cs-partners-head),
+  .page :global(.cs-partners-grid),
+  .page :global(.cs-terms-list) {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .page :global(.cs-partners) {
+    padding: 68px 16px;
+  }
+  .page :global(.cs-price-table-wrap tbody td) {
+    white-space: normal;
+  }
+  .page :global(.cs-est-row-two) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   HORIZONTAL FULL-WIDTH PRICING HUB (NO EMPTY LEFT SIDEBAR)
+   ========================================================================== */
+.page :global(.cs-pricing) {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+  padding: clamp(80px, 8vw, 128px) max(24px, calc((100vw - 1360px) / 2));
+}
+
+.page :global(.cs-pricing-top) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 40px;
+  align-items: end;
+}
+
+.page :global(.cs-pricing-heading h2::after) {
+  margin-top: 18px;
+}
+
+.page :global(.cs-pricing-effective) {
+  max-width: none;
+  margin-top: 16px;
+}
+
+.page :global(.cs-pricing-top .cs-pricing-desc) {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 620px;
+}
+
+.page :global(.cs-pricing-main-row) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(380px, 0.92fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.page :global(.cs-price-table-wrap th),
+.page :global(.cs-price-table-wrap td) {
+  padding: 15px 14px;
+}
+
+.page :global(.cs-price-table-wrap tbody th) {
+  font-size: clamp(1.25rem, 1.75vw, 1.65rem);
+  white-space: nowrap;
+}
+
+.page :global(.cs-price-table-wrap tbody td) {
+  font-size: clamp(1.2rem, 1.7vw, 1.65rem);
+}
+
+.page :global(.cs-scale-label) {
+  display: inline-block;
+}
+
+.page :global(.cs-estimator) {
+  margin-top: 0;
+}
+
+.page :global(.cs-estimator-grid) {
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.page :global(.cs-pricing-details-row) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.page :global(.cs-pricing-details-row .cs-scope-card),
+.page :global(.cs-pricing-details-row .cs-addons-box) {
+  margin-top: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.page :global(.cs-pricing-details-row .cs-addons-rates) {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.page :global(.cs-pricing-details-row .cs-addon-item) {
+  padding: 11px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.page :global(.cs-pricing-details-row .cs-addon-item strong) {
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.page :global(.cs-pricing-details-row .cs-pricing-cta) {
+  margin-top: auto;
+  padding-top: 16px;
+  gap: 14px;
+}
+
+.page :global(.cs-pricing-details-row .cs-pricing-cta .cs-button) {
+  flex: 1 1 auto;
+  min-height: 46px;
+  padding: 0 22px;
+}
+
+@media (max-width: 1160px) {
+  .page :global(.cs-pricing-main-row) {
+    grid-template-columns: 1fr;
+  }
+  .page :global(.cs-estimator-grid) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.95fr);
+  }
+  .page :global(.cs-pricing-details-row) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .page :global(.cs-pricing-details-row .cs-addons-box) {
+    grid-column: 1 / -1;
+  }
+  .page :global(.cs-pricing-details-row .cs-addons-rates) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .page :global(.cs-pricing-top) {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .page :global(.cs-estimator-grid) {
+    grid-template-columns: 1fr;
+  }
+  .page :global(.cs-pricing-details-row) {
+    grid-template-columns: 1fr;
+  }
+  .page :global(.cs-pricing-details-row .cs-addons-rates) {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .page :global(.cs-pricing) {
+    padding: 68px 16px;
+  }
+  .page :global(.cs-price-table-wrap tbody th) {
+    white-space: normal;
+    font-size: 1.45rem;
+  }
+  .page :global(.cs-pricing-details-row .cs-addon-item) {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

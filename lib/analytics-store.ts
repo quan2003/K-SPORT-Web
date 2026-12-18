@@ -208,25 +208,83 @@ type SupabaseVisitRow = {
   created_at: string;
 };
 
+const SUPABASE_PAGE_SIZE = 1000;
+const MAX_SUPABASE_PAGES = 100; // Up to 100,000 rows per snapshot
+
+function parseContentRangeTotal(headerValue: string | null): number | null {
+  if (!headerValue) return null;
+  const slashIdx = headerValue.indexOf("/");
+  if (slashIdx === -1) return null;
+  const rawTotal = headerValue.slice(slashIdx + 1).trim();
+  const parsed = Number(rawTotal);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+async function fetchAllSupabaseVisits(url: string, key: string): Promise<SupabaseVisitRow[] | null> {
+  const fetchPage = async (offset: number, withCount = false) => {
+    const res = await fetch(
+      `${url}/rest/v1/site_visits?select=path,session_id,device,created_at&order=created_at.desc&limit=${SUPABASE_PAGE_SIZE}&offset=${offset}`,
+      {
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${key}`,
+          ...(withCount ? { Prefer: "count=exact" } : {}),
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(6_000),
+      },
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as SupabaseVisitRow[];
+    const total = withCount ? parseContentRangeTotal(res.headers.get("content-range")) : null;
+    return { rows, total };
+  };
+
+  const first = await fetchPage(0, true);
+  if (!first) return null;
+
+  const allRows: SupabaseVisitRow[] = [...first.rows];
+  if (first.rows.length < SUPABASE_PAGE_SIZE) {
+    return allRows;
+  }
+
+  const totalRows = first.total;
+  if (totalRows && totalRows > SUPABASE_PAGE_SIZE) {
+    const totalPages = Math.min(Math.ceil(totalRows / SUPABASE_PAGE_SIZE), MAX_SUPABASE_PAGES);
+    const offsets: number[] = [];
+    for (let page = 1; page < totalPages; page++) {
+      offsets.push(page * SUPABASE_PAGE_SIZE);
+    }
+    const CONCURRENCY = 6;
+    for (let i = 0; i < offsets.length; i += CONCURRENCY) {
+      const batch = offsets.slice(i, i + CONCURRENCY);
+      const results = await Promise.all(batch.map((offset) => fetchPage(offset, false)));
+      for (const item of results) {
+        if (item?.rows?.length) allRows.push(...item.rows);
+      }
+    }
+    return allRows;
+  }
+
+  // Fallback when Content-Range total is not exposed: paginate sequentially until < 1000 rows
+  for (let page = 1; page < MAX_SUPABASE_PAGES; page++) {
+    const next = await fetchPage(page * SUPABASE_PAGE_SIZE, false);
+    if (!next || next.rows.length === 0) break;
+    allRows.push(...next.rows);
+    if (next.rows.length < SUPABASE_PAGE_SIZE) break;
+  }
+
+  return allRows;
+}
+
 export async function getSiteAnalyticsSnapshot(): Promise<SiteAnalyticsSnapshot> {
   const { year: currentYear } = getCurrentVietnamYearMonth();
 
   try {
     const { url, key } = getSupabaseConfig();
-    const res = await fetch(
-      `${url}/rest/v1/site_visits?select=path,session_id,device,created_at&order=created_at.desc&limit=10000`,
-      {
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-        },
-        cache: "no-store",
-        signal: AbortSignal.timeout(4_000),
-      },
-    );
+    const rows = await fetchAllSupabaseVisits(url, key);
 
-    if (res.ok) {
-      const rows = (await res.json()) as SupabaseVisitRow[];
+    if (rows) {
       const sessions = new Set<string>();
       const devices: Record<DeviceKind, number> = { mobile: 0, desktop: 0, tablet: 0 };
       const deviceLabels = new Map<string, number>();

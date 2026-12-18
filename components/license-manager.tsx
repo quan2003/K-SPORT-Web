@@ -1,6 +1,22 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { InvoiceExportModal, type InvoiceSeed } from "@/components/admin/invoice-export-modal";
+
+type PaymentOrderRef = {
+  id: string;
+  order_code?: string;
+  customer_name?: string;
+  customer_phone?: string;
+  customer_email?: string;
+  plan_name?: string;
+  amount_vnd?: number;
+  status?: string;
+  created_at?: string;
+  license_key?: string;
+  license_id?: string;
+  note?: string;
+};
 
 type License = {
   id: string;
@@ -10,7 +26,11 @@ type License = {
   client_phone?: string;
   client_email?: string;
   order_code?: string;
+  orderCode?: string;
   order_id?: string;
+  orderId?: string;
+  payment_order_code?: string;
+  payment_order_id?: string;
   type: string;
   expiry_date: string;
   max_machines: number;
@@ -19,6 +39,81 @@ type License = {
   notes?: string;
   smart_schedule_enabled?: boolean;
 };
+
+function normalizePhone(phone?: string): string {
+  return (phone || "").replace(/\D/g, "").replace(/^84/, "0");
+}
+
+function resolveOrderForLicense(license: License, orders: PaymentOrderRef[]): { orderCode: string; order: PaymentOrderRef | null } {
+  const directCode = (
+    license.order_code ||
+    license.orderCode ||
+    license.payment_order_code ||
+    ""
+  ).trim();
+  const directId = (
+    license.order_id ||
+    license.orderId ||
+    license.payment_order_id ||
+    ""
+  ).trim();
+  const rawKey = (license.raw_key || "").trim();
+  const shortKey = (license.key || "").trim();
+
+  // 1. Direct license_key / license_id reference from Payment Orders
+  const byKey = orders.find(
+    (o) =>
+      (o.license_key && (o.license_key === rawKey || o.license_key === shortKey)) ||
+      (o.license_id && o.license_id === license.id),
+  );
+  if (byKey) {
+    return { orderCode: byKey.order_code || byKey.id || directCode, order: byKey };
+  }
+
+  // 2. Direct order_code / order_id on license
+  if (directCode || directId) {
+    const byCode = orders.find(
+      (o) =>
+        (directCode && (o.order_code === directCode || o.id === directCode)) ||
+        (directId && (o.id === directId || o.order_code === directId)),
+    );
+    return { orderCode: byCode?.order_code || directCode || directId, order: byCode || null };
+  }
+
+  // 3. Order code mentioned inside license.notes (e.g. KS-12345 / ORD-...)
+  if (license.notes) {
+    const byNotes = orders.find(
+      (o) =>
+        (o.order_code && license.notes?.includes(o.order_code)) ||
+        (o.id && o.id.length >= 6 && license.notes?.includes(o.id)),
+    );
+    if (byNotes) {
+      return { orderCode: byNotes.order_code || byNotes.id, order: byNotes };
+    }
+    const codeMatch = license.notes.match(/(?:KS|ORD|DH|ORDER)[-_]?[A-Z0-9]{4,}/i);
+    if (codeMatch) {
+      return { orderCode: codeMatch[0].toUpperCase(), order: null };
+    }
+  }
+
+  // 4. Fallback: unique paid order matching client's phone or email
+  const licPhone = normalizePhone(license.client_phone);
+  const licEmail = (license.client_email || "").trim().toLowerCase();
+  if (licPhone || licEmail) {
+    const matches = orders.filter((o) => {
+      const oPhone = normalizePhone(o.customer_phone);
+      const oEmail = (o.customer_email || "").trim().toLowerCase();
+      return (licPhone && oPhone && licPhone === oPhone) || (licEmail && oEmail && licEmail === oEmail);
+    });
+    const paidMatches = matches.filter((o) => o.status === "paid");
+    const chosen = paidMatches.length === 1 ? paidMatches[0] : matches.length === 1 ? matches[0] : null;
+    if (chosen) {
+      return { orderCode: chosen.order_code || chosen.id, order: chosen };
+    }
+  }
+
+  return { orderCode: "", order: null };
+}
 
 type ConfirmAction =
   | { kind: "reset"; license: License }
@@ -73,6 +168,7 @@ function formatShortKey(key: string): string {
 
 export function LicenseManager() {
   const [licenses, setLicenses] = useState<License[]>([]);
+  const [orders, setOrders] = useState<PaymentOrderRef[]>([]);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -84,9 +180,12 @@ export function LicenseManager() {
   const [extendDays, setExtendDays] = useState("30");
   const [viewingMachines, setViewingMachines] = useState<License | null>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
+  const [invoiceSeed, setInvoiceSeed] = useState<InvoiceSeed | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [form, setForm] = useState({
+    orderCode: "",
+    orderId: "",
     clientName: "",
     clientPhone: "",
     clientEmail: "",
@@ -99,13 +198,32 @@ export function LicenseManager() {
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch("/api/admin/licenses", { cache: "no-store" });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
+      const [licRes, ordRes] = await Promise.allSettled([
+        fetch("/api/admin/licenses", { cache: "no-store" }),
+        fetch("/api/admin/remote/admin/payment-orders", { cache: "no-store" }),
+      ]);
+
+      if (licRes.status !== "fulfilled") {
+        setNotice({ type: "error", text: "Không thể kết nối máy chủ license." });
+        return;
+      }
+
+      const payload = await licRes.value.json().catch(() => ({}));
+      if (!licRes.value.ok) {
         setNotice({ type: "error", text: payload.message || "Không tải được danh sách license." });
         return;
       }
       setLicenses(Array.isArray(payload.licenses) ? payload.licenses : []);
+
+      if (ordRes.status === "fulfilled" && ordRes.value.ok) {
+        const ordPayload = await ordRes.value.json().catch(() => ({}));
+        const ordList = Array.isArray(ordPayload.orders)
+          ? ordPayload.orders
+          : Array.isArray(ordPayload.data)
+            ? ordPayload.data
+            : [];
+        setOrders(ordList as PaymentOrderRef[]);
+      }
     } catch {
       setNotice({ type: "error", text: "Không thể kết nối máy chủ license." });
     } finally {
@@ -117,14 +235,31 @@ export function LicenseManager() {
     void Promise.resolve().then(load);
   }, [load]);
 
+  const resolvedMap = useMemo(() => {
+    const map = new Map<string, { orderCode: string; order: PaymentOrderRef | null }>();
+    for (const lic of licenses) {
+      map.set(lic.id, resolveOrderForLicense(lic, orders));
+    }
+    return map;
+  }, [licenses, orders]);
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return licenses;
-    return licenses.filter((item) =>
-      [item.client_name, item.client_email, item.client_phone, item.key, item.raw_key, item.order_code, item.order_id]
-        .some((value) => value?.toLowerCase().includes(needle)),
-    );
-  }, [licenses, query]);
+    return licenses.filter((item) => {
+      const resolved = resolvedMap.get(item.id)?.orderCode;
+      return [
+        item.client_name,
+        item.client_email,
+        item.client_phone,
+        item.key,
+        item.raw_key,
+        item.order_code,
+        item.order_id,
+        resolved,
+      ].some((value) => value?.toLowerCase().includes(needle));
+    });
+  }, [licenses, query, resolvedMap]);
 
   async function postLicenseOp(payload: Record<string, unknown>, successFallback: string) {
     setSubmitting(true);
@@ -153,6 +288,8 @@ export function LicenseManager() {
       {
         op: "create",
         ...form,
+        order_code: form.orderCode.trim() || undefined,
+        order_id: form.orderId.trim() || undefined,
         days: Number(form.days),
         maxMachines: Number(form.maxMachines),
       },
@@ -161,6 +298,8 @@ export function LicenseManager() {
     if (ok) {
       setCreating(false);
       setForm({
+        orderCode: "",
+        orderId: "",
         clientName: "",
         clientPhone: "",
         clientEmail: "",
@@ -327,7 +466,9 @@ export function LicenseManager() {
                 const typeInfo = getTypeInfo(license.type);
                 const daysLeft = getDaysRemaining(license.expiry_date);
                 const machineCount = license.activated_machines?.length || 0;
-                const orderCode = license.order_code || license.order_id;
+                const resolved = resolvedMap.get(license.id);
+                const orderCode = resolved?.orderCode || license.order_code || license.order_id || "";
+                const matchedOrder = resolved?.order || null;
                 const fullKey = license.raw_key || license.key;
 
                 return (
@@ -351,7 +492,14 @@ export function LicenseManager() {
 
                     <td data-label="Mã đơn">
                       {orderCode ? (
-                        <span className="license-order-badge">{orderCode}</span>
+                        <div style={{ display: "grid", gap: "3px" }}>
+                          <span className="license-order-badge">{orderCode}</span>
+                          {matchedOrder?.plan_name && (
+                            <small style={{ fontSize: "11px", color: "#64748b" }}>
+                              {matchedOrder.plan_name}
+                            </small>
+                          )}
+                        </div>
                       ) : (
                         <span className="license-manual-tag">Tạo thủ công</span>
                       )}
@@ -437,6 +585,33 @@ export function LicenseManager() {
                         <button
                           type="button"
                           className="license-icon-btn"
+                          onClick={() =>
+                            setInvoiceSeed({
+                              orderCode: orderCode || undefined,
+                              customerName: matchedOrder?.customer_name || license.client_name || "Khách lẻ",
+                              customerPhone: matchedOrder?.customer_phone || license.client_phone,
+                              customerEmail: matchedOrder?.customer_email || license.client_email,
+                              licenseKey: fullKey,
+                              planName: matchedOrder?.plan_name || typeInfo.label,
+                              amountVnd: matchedOrder?.amount_vnd,
+                              status: matchedOrder?.status === "pending" ? "pending" : "paid",
+                              createdAt: matchedOrder?.created_at,
+                              note: matchedOrder?.note || license.notes,
+                            })
+                          }
+                          aria-label={`Xuất PDF hóa đơn cho ${license.client_name || "khách hàng"}`}
+                          title="Xuất PDF Hóa đơn (kèm mã QR)"
+                        >
+                          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                            <polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                            <line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                            <line x1="8" y1="17" x2="13" y2="17" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className="license-icon-btn"
                           style={license.smart_schedule_enabled ? { background: "#eff6ff", color: "#2563eb", borderColor: "#93c5fd" } : undefined}
                           onClick={() => void postLicenseOp(
                             { op: "smartSchedule", key: license.raw_key || license.key, enabled: !license.smart_schedule_enabled },
@@ -518,7 +693,50 @@ export function LicenseManager() {
               </button>
             </div>
             <form className="license-modal-form" onSubmit={handleCreate}>
+              {orders.length > 0 && (
+                <label>
+                  Liên kết từ Đơn hàng (tùy chọn)
+                  <select
+                    value={form.orderId}
+                    onChange={(e) => {
+                      const picked = orders.find((o) => o.id === e.target.value);
+                      if (!picked) {
+                        setForm({ ...form, orderId: "", orderCode: "" });
+                        return;
+                      }
+                      const planLower = (picked.plan_name || "").toLowerCase();
+                      const inferredType = planLower.includes("năm") || planLower.includes("year") ? "yearly" : "tournament";
+                      setForm({
+                        ...form,
+                        orderId: picked.id,
+                        orderCode: picked.order_code || picked.id,
+                        clientName: picked.customer_name || form.clientName,
+                        clientPhone: picked.customer_phone || form.clientPhone,
+                        clientEmail: picked.customer_email || form.clientEmail,
+                        type: inferredType,
+                        days: inferredType === "yearly" ? "365" : "30",
+                      });
+                    }}
+                  >
+                    <option value="">-- Không chọn (Tạo thủ công) --</option>
+                    {orders.map((ord) => (
+                      <option key={ord.id} value={ord.id}>
+                        {(ord.order_code || ord.id)} · {ord.customer_name || "Khách lẻ"} · {ord.plan_name || "Gói K-SPORT"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <div className="form-row-2">
+                <label>
+                  Mã đơn (nếu có)
+                  <input
+                    name="orderCode"
+                    placeholder="VD: KS-202701"
+                    value={form.orderCode}
+                    onChange={(e) => setForm({ ...form, orderCode: e.target.value })}
+                  />
+                </label>
                 <label>
                   Tên khách hàng *
                   <input
@@ -529,6 +747,8 @@ export function LicenseManager() {
                     onChange={(e) => setForm({ ...form, clientName: e.target.value })}
                   />
                 </label>
+              </div>
+              <div className="form-row-2">
                 <label>
                   Loại license
                   <select
@@ -752,6 +972,11 @@ export function LicenseManager() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Modal: Xuất PDF Hóa đơn kèm QR */}
+      {invoiceSeed && (
+        <InvoiceExportModal seed={invoiceSeed} onClose={() => setInvoiceSeed(null)} />
       )}
     </section>
   );

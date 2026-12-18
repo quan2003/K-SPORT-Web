@@ -11435,6 +11435,7 @@ a:hover { opacity: .78; }
 .license-icon-btn.is-extend { color: #16a34a; }
 .license-icon-btn.is-revoke { color: #ea580c; }
 .license-icon-btn.is-delete { color: #dc2626; }
+.license-icon-btn.is-invoice { color: #061a34; }
 .license-icon-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
 
 .license-modal-form { display: grid; gap: 14px; margin-top: 12px; }
@@ -13145,7 +13146,7 @@ button.wkf-auth-google-quick-btn-real svg {
 .payment-plans-heading button { background: transparent; border: 1px solid #16805b; color: #16805b; }
 .payment-plans-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .payment-plan-card { display: grid; grid-template-columns: 1.5fr 1fr; gap: 15px; }
-.price-input { position:relative; display:block; }.price-input input { padding-right:34px; }.price-input b { position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#64748b; font-size:14px; }
+.price-input { position:relative; display:block; }.price-input input,.order-edit-panel .price-input input,.license-modal-form .price-input input { width:100%; padding-right:34px; }.price-input b { position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#64748b; font-size:14px; }
 .payment-check { display: flex !important; align-items: center; gap: 8px; }
 .payment-check input { width: auto; min-height: auto; }
 @media (max-width: 800px) { .payment-settings-grid, .payment-plans-grid { grid-template-columns: 1fr; } .payment-config-heading, .payment-plans-heading { align-items: flex-start; flex-direction: column; } }
@@ -13153,6 +13154,8 @@ button.wkf-auth-google-quick-btn-real svg {
 .orders-heading { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:22px; }
 .orders-heading h1 { margin:0; font:700 46px/1 "Barlow Condensed",sans-serif; }
 .orders-heading p:not(.admin-eyebrow) { margin:6px 0 0; color:#64748b; }
+.orders-heading-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.orders-create-invoice { min-height:40px; padding:0 16px; border:0; border-radius:7px; background:#d50b27; color:#fff; font-weight:700; cursor:pointer; }
 .orders-refresh,.orders-filter button,.orders-edit-actions button { min-height:40px; padding:0 14px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; color:#334155; font-weight:700; cursor:pointer; }
 .orders-message { padding:12px 14px; border-left:3px solid #d7192d; background:#fff4f4; color:#a51d2a; }
 .orders-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
@@ -13172,7 +13175,36 @@ button.wkf-auth-google-quick-btn-real svg {
 .orders-money { color:#087f5b; font-weight:700; }
 .order-status { display:inline-flex; padding:5px 8px; border-radius:5px; font-size:11px; font-weight:700; }
 .order-status.is-paid { background:#e7f7ef; color:#087f5b; }.order-status.is-pending { background:#fff4d6; color:#9a6700; }
-.orders-actions { display:flex; gap:6px; }.orders-actions button { padding:6px 8px; border:0; border-radius:5px; background:#e8f0ff; color:#1954a6; font-size:11px; font-weight:700; cursor:pointer; }.orders-actions button:first-child { background:#e7f7ef; color:#087f5b; }.orders-actions .danger { background:#fff0f0; color:#b42318; }
+.orders-actions { display:flex; gap:6px; align-items:center; }.orders-actions button { padding:6px 10px; border:0; border-radius:5px; background:#e8f0ff; color:#1954a6; font-size:12px; font-weight:700; cursor:pointer; }.orders-actions .approve { background:#e7f7ef; color:#087f5b; }.orders-actions .invoice { background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; }.orders-actions .invoice:hover { background:#e2e8f0; }.orders-actions .danger { background:#fff0f0; color:#b42318; }
+.invoice-modal-box { width:min(100%,980px); max-height:92vh; overflow-y:auto; }
+.invoice-modal-grid { display:grid; grid-template-columns:1.15fr 380px; gap:20px; align-items:start; margin-top:14px; }
+.invoice-modal-controls { margin-top:0; gap:12px; }
+.invoice-section-label { display:block; margin-bottom:8px; color:#334155; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; }
+.invoice-preset-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.invoice-preset-chips button { min-height:34px; padding:0 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:#334155; font-size:12px; font-weight:700; cursor:pointer; }
+.invoice-preset-chips button.is-active { border-color:#061a34; background:#061a34; color:#fff; }
+.invoice-modal-preview { position:sticky; top:0; padding:16px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; display:grid; gap:12px; }
+.invoice-preview-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding-bottom:10px; border-bottom:1px solid #e2e8f0; }
+.invoice-preview-head strong { display:block; font-size:15px; color:#061a34; }
+.invoice-preview-head span:not(.order-status) { font-size:13px; color:#475569; }
+.invoice-preview-rows { display:grid; gap:6px; font-size:13px; color:#334155; }
+.invoice-preview-rows > div { display:flex; justify-content:space-between; gap:10px; }
+.invoice-preview-rows > div.is-discount { color:#b91c1c; }
+.invoice-preview-total { display:flex; justify-content:space-between; align-items:baseline; padding-top:10px; border-top:2px solid #061a34; font-size:14px; font-weight:700; color:#061a34; }
+.invoice-preview-total strong { font-size:19px; color:#d50b27; font-variant-numeric:tabular-nums; }
+.invoice-preview-words { margin:0; font-size:11.5px; font-style:italic; color:#475569; }
+.invoice-preview-qr-box { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; padding:12px; border:1px solid #e2e8f0; border-radius:8px; background:#fff; }
+.invoice-qr-item { display:grid; justify-items:center; gap:6px; text-align:center; }
+.invoice-qr-item span { font-size:11px; font-weight:700; color:#334155; }
+.invoice-qr-frame { padding:4px; border:1px solid #e2e8f0; background:#fff; line-height:0; }
+.invoice-vietqr-img { width:148px; height:148px; object-fit:contain; border:1px solid #e2e8f0; background:#fff; }
+.invoice-copy-qr-btn { padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; background:#f8fafc; color:#334155; font-size:11px; font-weight:600; cursor:pointer; }
+.invoice-vietqr-toggle { display:flex; align-items:center; gap:8px; font-size:12px; color:#334155; font-weight:600; cursor:pointer; }
+.invoice-vietqr-toggle input { width:16px; height:16px; margin:0; }
+.invoice-preview-actions { display:grid; gap:8px; }
+.invoice-print-btn { width:100%; min-height:44px; font-size:14px; font-weight:700; }
+.invoice-print-hint { margin:0; font-size:11.5px; color:#64748b; line-height:1.4; }
+@media (max-width:860px) { .invoice-modal-grid { grid-template-columns:1fr; } .invoice-modal-preview { position:static; } }
 .order-edit-panel { position:fixed; z-index:30; top:50%; left:50%; width:min(560px,calc(100% - 32px)); transform:translate(-50%,-50%); padding:22px; border:1px solid #d9e1eb; border-radius:12px; background:#fff; color:#182235; box-shadow:0 20px 60px #06101d66; }
 .order-edit-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }.order-edit-header h2 { margin:0; font-size:20px; }.order-edit-header button { border:0; background:transparent; color:#334155; font-size:24px; cursor:pointer; }.order-edit-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }.order-edit-panel label { color:#64748b; }.order-edit-panel input,.order-edit-panel textarea { background:#f8fafc; border-color:#cbd5e1; color:#182235; }.order-edit-note { margin-top:14px; }.order-edit-panel textarea { min-height:80px; }.order-edit-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }.order-edit-actions .primary { border:0; background:#2563eb; color:#fff; }
 @media (max-width:900px) { .orders-stats { grid-template-columns:repeat(2,1fr); }.orders-filter { grid-template-columns:1fr 1fr; }.orders-filter label:first-child { grid-column:1/-1; } }
@@ -20082,3 +20114,4 @@ button.wkf-auth-google-quick-btn-real svg {
   .btc-badge-appearance { grid-template-columns: 1fr; }
   .btc-badge-role { grid-template-columns: 1fr; }
 }
+/* Coming Soon internal access: uses the existing authentication endpoint. */
