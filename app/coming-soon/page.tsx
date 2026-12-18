@@ -6,7 +6,13 @@ import { QuickBookingButton } from "@/components/coming-soon/quick-booking-modal
 import { PricingEstimator } from "@/components/coming-soon/pricing-estimator";
 import { TermsAccordion } from "@/components/coming-soon/terms-accordion";
 import { COMING_SOON_LAUNCH_ISO } from "@/lib/coming-soon";
+import { formatVnd } from "@/lib/pricing-2027";
+import { applySoftwareDiscountVnd, getActivePromotion } from "@/lib/promotions";
+import { getCurrentPriceSchedule } from "@/lib/price-schedule";
+import { markUpFee } from "@/lib/price-schedule-presets";
 import styles from "./coming-soon.module.css";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "K-SPORT 2027 | Sắp ra mắt",
@@ -29,14 +35,43 @@ const features = [
   ["CLB / Võ đường", "Không gian quản lý đơn vị đang được chuẩn bị cho giai đoạn tiếp theo."],
 ] as const;
 
-const pricingRows = [
-  { scale: "Dưới 150 VĐV", self: "1.500.000đ", onsite: "1.900.000đ", featured: false },
-  { scale: "150–350 VĐV", self: "2.000.000đ", onsite: "2.400.000đ", featured: true },
-  { scale: "351–499 VĐV", self: "2.500.000đ", onsite: "2.900.000đ", featured: false },
-  { scale: "500–700 VĐV", self: "2.500.000–3.500.000đ", onsite: "2.900.000–3.900.000đ", featured: false },
-  { scale: "701–1.000 VĐV", self: "3.505.000–5.000.000đ", onsite: "3.905.000–5.400.000đ", featured: false },
-  { scale: "Trên 1.000 VĐV", self: "Từ 5.005.000đ", onsite: "Từ 5.405.000đ", featured: false },
-] as const;
+type PricingTierSpec = {
+  scale: string;
+  featured?: boolean;
+  prefix?: string;
+  softMin: number;
+  softMax?: number;
+};
+
+const pricingTiers: PricingTierSpec[] = [
+  { scale: "Dưới 150 VĐV", softMin: 1_500_000 },
+  { scale: "150–350 VĐV", softMin: 2_000_000, featured: true },
+  { scale: "351–499 VĐV", softMin: 2_500_000 },
+  { scale: "500–700 VĐV", softMin: 2_500_000, softMax: 3_500_000 },
+  { scale: "701–1.000 VĐV", softMin: 3_505_000, softMax: 5_000_000 },
+  { scale: "Trên 1.000 VĐV", softMin: 5_005_000, prefix: "Từ " },
+];
+
+function formatPriceCell(
+  tier: PricingTierSpec,
+  onsiteExtra: number,
+  discountPct: number,
+  markupPct = 0,
+): string {
+  const minVal = applySoftwareDiscountVnd(markUpFee(tier.softMin, markupPct), discountPct) + onsiteExtra;
+  if (typeof tier.softMax === "number") {
+    const maxVal = applySoftwareDiscountVnd(markUpFee(tier.softMax, markupPct), discountPct) + onsiteExtra;
+    const minNum = new Intl.NumberFormat("vi-VN").format(minVal);
+    return `${minNum}–${formatVnd(maxVal)}`;
+  }
+  return `${tier.prefix || ""}${formatVnd(minVal)}`;
+}
+
+function formatViDate(isoDate: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate;
+  const [y, m, d] = isoDate.split("-");
+  return `${d}/${m}/${y}`;
+}
 
 const selfScope = [
   "Sử dụng phần mềm K-SPORT.",
@@ -92,6 +127,24 @@ const termsList = [
 ] as const;
 
 export default function ComingSoonPage() {
+  const activePromo = getActivePromotion();
+  const promoPct = activePromo?.discountPercent ?? 0;
+  const { config: schedule, phase } = getCurrentPriceSchedule();
+  // Sau ngày áp dụng, giá chuẩn trở thành giá bán thật; trước đó chỉ hiển thị giá chuẩn ở dạng thông báo có ngày.
+  const currentMarkup = phase === "standard" ? schedule.markupPercent : 0;
+  const showStandardStrike = phase === "launch" && !activePromo;
+  const pricingRows = pricingTiers.map((tier) => ({
+    scale: tier.scale,
+    featured: Boolean(tier.featured),
+    baseSelf: formatPriceCell(tier, 0, 0, currentMarkup),
+    self: formatPriceCell(tier, 0, promoPct, currentMarkup),
+    baseOnsite: formatPriceCell(tier, 400_000, 0, currentMarkup),
+    onsite: formatPriceCell(tier, 400_000, promoPct, currentMarkup),
+    standardSelf: formatPriceCell(tier, 0, 0, schedule.markupPercent),
+    standardOnsite: formatPriceCell(tier, 400_000, 0, schedule.markupPercent),
+  }));
+  const feeMarkupPct = currentMarkup;
+
   return (
     <div className={styles.page}>
       <ComingSoonMotion />
@@ -191,6 +244,41 @@ export default function ComingSoonPage() {
             </p>
           </div>
 
+          {phase === "launch" && (
+            <div className="cs-promo-banner" role="status">
+              <div className="cs-promo-badge">
+                <strong>Giá ra mắt 2027</strong>
+                <span>Áp dụng trước {formatViDate(schedule.effectiveDate)}</span>
+              </div>
+              <p>
+                Từ ngày <strong>{formatViDate(schedule.effectiveDate)}</strong> áp dụng giá chuẩn (mức gạch ngang trong bảng).{" "}
+                {schedule.note}
+              </p>
+            </div>
+          )}
+
+          {activePromo && (
+            <div className="cs-promo-banner" role="status">
+              <div className="cs-promo-badge">
+                <strong>{activePromo.title}</strong>
+                <span>Giảm {activePromo.discountPercent}% phí phần mềm</span>
+              </div>
+              <p>
+                {activePromo.note || "Áp dụng trực tiếp trên phí phần mềm (không áp dụng trên chi phí kỹ thuật viên & nhân sự)."}
+                {(activePromo.startDate || activePromo.endDate) && (
+                  <>
+                    {" "}
+                    (
+                    {activePromo.startDate ? `Từ ${formatViDate(activePromo.startDate)}` : ""}
+                    {activePromo.startDate && activePromo.endDate ? " – " : ""}
+                    {activePromo.endDate ? `Đến ${formatViDate(activePromo.endDate)}` : ""}
+                    )
+                  </>
+                )}
+              </p>
+            </div>
+          )}
+
           <div className="cs-pricing-main-row">
             <div className="cs-price-table-wrap">
               <table>
@@ -219,12 +307,26 @@ export default function ComingSoonPage() {
                         {row.featured && <span className="cs-row-tag">Phổ biến</span>}
                       </th>
                       <td>
+                        {activePromo ? (
+                          <del className="cs-price-old">{row.baseSelf}</del>
+                        ) : showStandardStrike ? (
+                          <del className="cs-price-old" title={`Giá chuẩn từ ${formatViDate(schedule.effectiveDate)}`}>
+                            {row.standardSelf}
+                          </del>
+                        ) : null}
                         <span className="cs-price-val">
                           {row.self}
                           <span className="cs-unit">/ giải</span>
                         </span>
                       </td>
                       <td>
+                        {activePromo ? (
+                          <del className="cs-price-old">{row.baseOnsite}</del>
+                        ) : showStandardStrike ? (
+                          <del className="cs-price-old" title={`Giá chuẩn từ ${formatViDate(schedule.effectiveDate)}`}>
+                            {row.standardOnsite}
+                          </del>
+                        ) : null}
                         <span className="cs-price-val">
                           {row.onsite}
                           <span className="cs-unit">/ giải</span>
@@ -242,7 +344,7 @@ export default function ComingSoonPage() {
             </div>
 
             {/* Công cụ ước tính tự động đặt ngang bên phải bảng */}
-            <PricingEstimator />
+            <PricingEstimator activePromotion={activePromo} feeMarkupPct={feeMarkupPct} />
           </div>
 
           {/* Hàng ngang 3 cột: Tự vận hành | Hỗ trợ tại sân | Dịch vụ bổ sung */}

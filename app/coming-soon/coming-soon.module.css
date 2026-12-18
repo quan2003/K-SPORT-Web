@@ -1013,6 +1013,60 @@
   vertical-align: middle;
 }
 
+.page :global(.cs-promo-banner) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  background: #fff5f6;
+  border-left: 4px solid var(--red);
+  border-top: 1px solid #fecdd3;
+  border-right: 1px solid #fecdd3;
+  border-bottom: 1px solid #fecdd3;
+}
+
+.page :global(.cs-promo-badge) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.page :global(.cs-promo-badge strong) {
+  font: 700 20px/1.1 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--navy);
+}
+
+.page :global(.cs-promo-badge span) {
+  padding: 4px 10px;
+  background: var(--red);
+  color: #ffffff;
+  font: 700 12px/1.2 Barlow, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.page :global(.cs-promo-banner p) {
+  margin: 0;
+  font-size: 14.5px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.page :global(.cs-price-old) {
+  display: block;
+  margin-bottom: 3px;
+  font: 600 14px/1.2 Barlow, sans-serif;
+  color: #64748b;
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
 .page :global(.cs-unit) {
   display: inline-block;
   margin-left: 5px;
@@ -1275,6 +1329,7 @@
 
 .page :global(.cs-est-field) {
   display: grid;
+  align-content: start;
   gap: 8px;
 }
 
@@ -1352,6 +1407,7 @@
 .page :global(.cs-est-row-two) {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start;
   gap: 12px;
 }
 

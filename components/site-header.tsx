@@ -9,15 +9,42 @@ import { DownloadModal } from "@/components/download-modal";
 import { UserNav } from "@/components/auth/user-nav";
 import { AuthModal } from "@/components/auth/auth-modal";
 
-const navLinks = [
+type NavChild = {
+  label: string;
+  href: string;
+  desc?: string;
+};
+
+type NavItem = {
+  label: string;
+  href: string;
+  children?: NavChild[];
+};
+
+const navLinks: NavItem[] = [
   { label: "Trang chủ", href: "/" },
-  { label: "Giải đấu", href: "/events" },
-  { label: "Lịch thi đấu", href: "/schedule" },
-  { label: "Xếp hạng", href: "/ranking" },
-  { label: "Vận động viên", href: "/athletes" },
+  {
+    label: "Giải đấu",
+    href: "/events",
+    children: [
+      { label: "Danh sách giải đấu", href: "/events", desc: "Thông tin & đăng ký tham dự giải" },
+      { label: "Lịch thi đấu", href: "/schedule", desc: "Lịch thảm đấu & kết quả trực tuyến" },
+      { label: "Xếp hạng", href: "/ranking", desc: "Điểm tích lũy & thứ hạng toàn quốc" },
+      { label: "Vận động viên", href: "/athletes", desc: "Tra cứu hồ sơ & thẻ VĐV số hóa" },
+    ],
+  },
+  {
+    label: "Phần mềm",
+    href: "/software",
+    children: [
+      { label: "Tại sao dùng K-SPORT", href: "/why-ksport", desc: "Lợi ích cho BTC, CLB & Trọng tài" },
+      { label: "Điều hành giải đấu WKF", href: "/software", desc: "Bốc thăm, bảng điểm Tatami & điều phối" },
+      { label: "Quản lý CLB / Võ đường", href: "/club-management", desc: "Võ sinh, điểm danh, học phí & thi đai" },
+    ],
+  },
   { label: "Thi Trọng tài WKF", href: "/wkf-exam" },
   { label: "Tin tức", href: "/news" },
-  { label: "Phần mềm", href: "/software" },
+  { label: "Bảng giá", href: "/pricing" },
   { label: "Liên hệ", href: "/contact" },
 ];
 
@@ -136,9 +163,60 @@ export function SiteHeader() {
           {/* Desktop Navigation Links */}
           <nav className="ks-desktop-nav" aria-label="Điều hướng chính">
             {navLinks.map((link) => {
+              const isChildActive = link.children?.some(
+                (c) => pathname === c.href || (c.href !== "/" && pathname.startsWith(c.href))
+              );
               const isActive =
                 pathname === link.href ||
-                (link.href !== "/" && pathname.startsWith(link.href));
+                (link.href !== "/" && pathname.startsWith(link.href)) ||
+                Boolean(isChildActive);
+
+              if (link.children && link.children.length > 0) {
+                return (
+                  <div key={link.label} className="ks-nav-dropdown">
+                    <Link
+                      href={link.href}
+                      className={`ks-nav-item ks-nav-dropdown-trigger ${isActive ? "is-active" : ""}`}
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      <span>{link.label}</span>
+                      <svg
+                        className="ks-nav-chevron"
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                      {isActive && <span className="ks-nav-active-pill" />}
+                    </Link>
+
+                    <div className="ks-nav-dropdown-menu" role="menu">
+                      {link.children.map((child) => {
+                        const childActive =
+                          pathname === child.href || (child.href !== "/" && pathname.startsWith(child.href));
+                        return (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            role="menuitem"
+                            className={`ks-nav-dropdown-item ${childActive ? "is-active" : ""}`}
+                          >
+                            <strong>{child.label}</strong>
+                            {child.desc && <span>{child.desc}</span>}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              }
 
               return (
                 <Link
@@ -416,6 +494,32 @@ export function SiteHeader() {
               {/* Mobile Links List */}
               <div className="ks-drawer-links">
                 {navLinks.map((link) => {
+                  if (link.children && link.children.length > 0) {
+                    return (
+                      <div key={link.label} className="ks-drawer-group">
+                        <div className="ks-drawer-group-title">{link.label}</div>
+                        {link.children.map((child) => {
+                          const isChildActive =
+                            pathname === child.href ||
+                            (child.href !== "/" && pathname.startsWith(child.href));
+                          return (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              className={`ks-drawer-link-item is-sub ${isChildActive ? "is-active" : ""}`}
+                              onClick={() => setOpen(false)}
+                            >
+                              <span>{child.label}</span>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6" />
+                              </svg>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    );
+                  }
+
                   const isActive =
                     pathname === link.href ||
                     (link.href !== "/" && pathname.startsWith(link.href));

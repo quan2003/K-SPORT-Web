@@ -2,8 +2,11 @@ import type { UserRole } from "@/lib/user-store";
 
 export const COMING_SOON_LAUNCH_ISO = "2027-01-01T00:00:00+07:00";
 
-export function isComingSoonEnabled(): boolean {
-  return process.env.KSPORT_COMING_SOON === "true";
+export function isComingSoonEnabled(now = new Date()): boolean {
+  const flag = process.env.KSPORT_COMING_SOON;
+  if (flag === "false") return false;
+  if (flag === "true") return true;
+  return now.getTime() < Date.parse(COMING_SOON_LAUNCH_ISO);
 }
 
 export function getComingSoonAllowedRoles(): Set<UserRole> {

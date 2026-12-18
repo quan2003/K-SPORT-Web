@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { InvoiceExportModal, type InvoiceSeed } from "@/components/admin/invoice-export-modal";
+import { AdminNoticeModal, normalizeAdminNotice } from "@/components/admin/notice-modal";
 
 type PaymentOrderRef = {
   id: string;
@@ -430,12 +431,6 @@ export function LicenseManager() {
           </button>
         </div>
       </header>
-
-      {notice && (
-        <p className={`license-manager-message ${notice.type === "success" ? "is-success" : ""}`} role="status">
-          {notice.text}
-        </p>
-      )}
 
       <div className="license-table-wrap">
         <table className="license-table admin-responsive-table">
@@ -978,6 +973,8 @@ export function LicenseManager() {
       {invoiceSeed && (
         <InvoiceExportModal seed={invoiceSeed} onClose={() => setInvoiceSeed(null)} />
       )}
+
+      <AdminNoticeModal notice={normalizeAdminNotice(notice)} onClose={() => setNotice(null)} />
     </section>
   );
 }

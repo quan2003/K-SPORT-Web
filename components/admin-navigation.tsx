@@ -11,6 +11,7 @@ export function AdminNavigation({ role = "admin" }: { role?: AdminRole | string 
   ] : [
     { label: "Tổng quan", href: "/admin", icon: "📊" },
     { label: "Thống kê BTC", href: "/admin/btc", icon: "🏆", badge: "Role BTC" },
+    { label: "CLB / Võ đường tin dùng", href: "/admin/trusted-clubs", icon: "🥋", badge: "Home" },
     { label: "Nhà tài trợ & Võ phục", href: "/admin/sponsors", icon: "🤝", badge: "Mới" },
     { label: "Banner trang chủ", href: "/admin/banners", icon: "🖼️" },
     { label: "Tin tức & Bài viết", href: "/admin/news", icon: "📰" },

@@ -218,6 +218,7 @@ export function calculateDiscountAmount(
   softwareFee: number,
   policyId: DiscountPolicyId,
   customValue = 0,
+  customLabel?: string,
 ): { discountAmount: number; label: string } {
   const policy = DISCOUNT_POLICIES_2027.find((p) => p.id === policyId) || DISCOUNT_POLICIES_2027[0];
   if (policy.kind === "none") return { discountAmount: 0, label: policy.label };
@@ -225,7 +226,7 @@ export function calculateDiscountAmount(
     const pct = Math.max(0, Math.min(100, Number(customValue) || 0));
     return {
       discountAmount: Math.round((softwareFee * pct) / 100),
-      label: `Giảm ${pct}% phí phần mềm (thỏa thuận riêng)`,
+      label: customLabel?.trim() || `Giảm ${pct}% phí phần mềm (thỏa thuận riêng)`,
     };
   }
   if (policy.id === "custom_fixed") {
@@ -254,6 +255,7 @@ export type InvoiceCalculationInput = {
   secretaries: number;
   discountPolicy: DiscountPolicyId;
   customDiscountValue?: number;
+  customDiscountLabel?: string;
   overrideSoftwareFee?: number | null;
 };
 
@@ -281,6 +283,7 @@ export function calculateInvoiceBreakdown(input: InvoiceCalculationInput): Invoi
     softwareFee,
     input.discountPolicy,
     input.customDiscountValue,
+    input.customDiscountLabel,
   );
   const softwareAfterDiscount = Math.max(0, softwareFee - discountAmount);
   const onsiteDayOneFee = input.mode === "onsite" ? 400_000 : 0;

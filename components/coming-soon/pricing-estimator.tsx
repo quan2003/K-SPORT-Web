@@ -2,9 +2,22 @@
 
 import { useState } from "react";
 import { QuickBookingButton } from "@/components/coming-soon/quick-booking-modal";
-import { calculateInvoiceBreakdown, formatVnd, type DeploymentMode } from "@/lib/pricing-2027";
+import { calculateInvoiceBreakdown, calculateSoftwareFee2027, formatVnd, type DeploymentMode } from "@/lib/pricing-2027";
+import { markUpFee } from "@/lib/price-schedule-presets";
 
-export function PricingEstimator() {
+export type EstimatorPromotion = {
+  title: string;
+  discountPercent: number;
+  note?: string;
+} | null;
+
+export function PricingEstimator({
+  activePromotion = null,
+  feeMarkupPct = 0,
+}: {
+  activePromotion?: EstimatorPromotion;
+  feeMarkupPct?: number;
+}) {
   const [athletes, setAthletes] = useState<number>(250);
   const [mode, setMode] = useState<DeploymentMode>("onsite");
   const [days, setDays] = useState<number>(2);
@@ -14,14 +27,27 @@ export function PricingEstimator() {
   const safeDays = Math.max(1, Math.min(10, Number.isFinite(days) ? days : 1));
   const safeSecretaries = Math.max(0, Math.min(20, Number.isFinite(secretaries) ? secretaries : 0));
 
+  const promoPct = activePromotion?.discountPercent ? Math.max(0, Math.min(80, activePromotion.discountPercent)) : 0;
   const breakdown = calculateInvoiceBreakdown({
     athletes: safeAthletes,
     mode,
     days: safeDays,
     secretaries: safeSecretaries,
-    discountPolicy: "none",
+    discountPolicy: promoPct > 0 ? "custom_percent" : "none",
+    customDiscountValue: promoPct,
+    customDiscountLabel: activePromotion ? `${activePromotion.title} (-${promoPct}%)` : undefined,
+    overrideSoftwareFee: feeMarkupPct > 0 ? markUpFee(calculateSoftwareFee2027(safeAthletes), feeMarkupPct) : null,
   });
-  const { softwareFee, onsiteDayOneFee: dayOneOnsiteFee, extraTechDays, extraTechFee, secretaryFee, total: totalEstimate } = breakdown;
+  const {
+    softwareFee,
+    discountAmount,
+    discountLabel,
+    onsiteDayOneFee: dayOneOnsiteFee,
+    extraTechDays,
+    extraTechFee,
+    secretaryFee,
+    total: totalEstimate,
+  } = breakdown;
 
   const summaryNote = `Dự kiến ${safeAthletes} VĐV · ${mode === "onsite" ? "Hỗ trợ tại sân" : "Tự vận hành"} · ${safeDays} ngày${safeSecretaries > 0 ? ` · ${safeSecretaries} thư ký` : ""} (ước tính ${formatVnd(totalEstimate)})`;
 
@@ -155,6 +181,7 @@ export function PricingEstimator() {
                   +
                 </button>
               </div>
+              <small className="cs-est-day-hint">Khuyến nghị 01 thư ký/thảm đấu</small>
             </div>
           </div>
         </div>
@@ -169,6 +196,12 @@ export function PricingEstimator() {
               </span>
               <strong>{formatVnd(softwareFee + dayOneOnsiteFee)}</strong>
             </div>
+            {discountAmount > 0 && (
+              <div className="is-free">
+                <span>{discountLabel}</span>
+                <strong>-{formatVnd(discountAmount)}</strong>
+              </div>
+            )}
             {mode === "onsite" && extraTechDays > 0 && (
               <div>
                 <span>Kỹ thuật viên từ ngày thứ 2 ({extraTechDays} ngày)</span>

@@ -3,13 +3,16 @@ import { HomeHero } from "@/components/home/home-hero";
 import { HomeLiveCenter } from "@/components/home/home-live-center";
 import { HomeTournaments } from "@/components/home/home-tournaments";
 import { HomeSoftware } from "@/components/home/home-software";
+import { HomeWhyKsport } from "@/components/home/home-why-ksport";
 import { HomeLeaderboard } from "@/components/home/home-leaderboard";
 import { HomeNews } from "@/components/home/home-news";
+import { HomeTrustedClubs } from "@/components/home/home-trusted-clubs";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { HomeCta } from "@/components/home/home-cta";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { HomeMotion } from "@/components/home-motion";
+import { getTrustedClubsConfig } from "@/lib/trusted-clubs";
 import {
   getAthletes,
   getBanners,
@@ -70,6 +73,7 @@ export default async function Home({
 
   const sortedMatches = sortMatches(liveOrUpcomingMatches);
   const featuredAthlete = athletes.length > 0 ? athletes[0] : null;
+  const trustedClubsConfig = getTrustedClubsConfig();
 
   return (
     <>
@@ -88,16 +92,22 @@ export default async function Home({
         {/* 4. K-SPORT Software Suite: 4 Core pillars + Interactive digital Tatami scoreboard console */}
         <HomeSoftware />
 
-        {/* 5. Leaderboard & Spotlight: Top 5 ranking points + Interactive athlete spotlight */}
+        {/* 5. Why K-SPORT: Value proposition for Organizers, Clubs & Referees */}
+        <HomeWhyKsport />
+
+        {/* 6. Leaderboard & Spotlight: Top 5 ranking points + Interactive athlete spotlight */}
         <HomeLeaderboard ranking={ranking} athletes={athletes} featuredAthlete={featuredAthlete} />
 
-        {/* 6. Karate News & Professional Media: Editorial lead story + side articles */}
+        {/* 7. Karate News & Professional Media: Editorial lead story + side articles */}
         <HomeNews news={news} />
 
-        {/* 7. Chỉ hiển thị khi đã có nhà tài trợ thật */}
+        {/* 8. Trusted Clubs & Dojos (Configurable in Admin) */}
+        <HomeTrustedClubs config={trustedClubsConfig} />
+
+        {/* 9. Chỉ hiển thị khi đã có nhà tài trợ thật */}
         <SponsorsSection />
 
-        {/* 8. Tournament Organizer Call To Action: Partnering with federations & clubs */}
+        {/* 10. Tournament Organizer Call To Action: Partnering with federations & clubs */}
         <HomeCta />
       </main>
       <SiteFooter />

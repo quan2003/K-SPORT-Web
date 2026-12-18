@@ -97,6 +97,8 @@ export function InvoiceExportModal({
   const [manualSoftwareFee, setManualSoftwareFee] = useState<number>(inferred.overrideFee);
   const [discountPolicy, setDiscountPolicy] = useState<DiscountPolicyId>("none");
   const [customDiscountValue, setCustomDiscountValue] = useState<number>(0);
+  const [customDiscountLabel, setCustomDiscountLabel] = useState<string>("");
+  const [activePromo, setActivePromo] = useState<{ title: string; discountPercent: number } | null>(null);
   const [note, setNote] = useState(seed.note || "");
   const [includeVietQr, setIncludeVietQr] = useState((seed.status || "paid") === "pending");
   const [bankSettings, setBankSettings] = useState<InvoiceBankSettings | null>(null);
@@ -104,11 +106,23 @@ export function InvoiceExportModal({
 
   useEffect(() => {
     let cancel = false;
-    fetch("/api/admin/remote/admin/payment-settings")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => {
-        if (!cancel && payload?.settings) {
-          setBankSettings(payload.settings as InvoiceBankSettings);
+    Promise.allSettled([
+      fetch("/api/admin/remote/admin/payment-settings"),
+      fetch("/api/promotions", { cache: "no-store" }),
+    ])
+      .then(async ([bankRes, promoRes]) => {
+        if (!cancel && bankRes.status === "fulfilled" && bankRes.value.ok) {
+          const payload = await bankRes.value.json().catch(() => null);
+          if (payload?.settings) setBankSettings(payload.settings as InvoiceBankSettings);
+        }
+        if (!cancel && promoRes.status === "fulfilled" && promoRes.value.ok) {
+          const promoPayload = await promoRes.value.json().catch(() => null);
+          if (promoPayload?.promotion?.enabled && promoPayload?.promotion?.discountPercent > 0) {
+            setActivePromo({
+              title: String(promoPayload.promotion.title),
+              discountPercent: Number(promoPayload.promotion.discountPercent),
+            });
+          }
         }
       })
       .catch(() => {});
@@ -165,9 +179,10 @@ export function InvoiceExportModal({
         secretaries,
         discountPolicy,
         customDiscountValue,
+        customDiscountLabel: customDiscountLabel || undefined,
         overrideSoftwareFee: pricingMode === "manual" ? manualSoftwareFee : null,
       }),
-    [athletes, mode, days, secretaries, discountPolicy, customDiscountValue, pricingMode, manualSoftwareFee],
+    [athletes, mode, days, secretaries, discountPolicy, customDiscountValue, customDiscountLabel, pricingMode, manualSoftwareFee],
   );
 
   const invoicePayload = useMemo(
@@ -389,12 +404,34 @@ export function InvoiceExportModal({
               </label>
             </div>
 
+            {activePromo && (
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 10px", background: "#fff5f6", border: "1px solid #fecdd3", borderRadius: 7, fontSize: 12.5 }}>
+                <span>
+                  Đang có ưu đãi: <strong>{activePromo.title}</strong> (-{activePromo.discountPercent}% phí phần mềm)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDiscountPolicy("custom_percent");
+                    setCustomDiscountValue(activePromo.discountPercent);
+                    setCustomDiscountLabel(`${activePromo.title} (-${activePromo.discountPercent}%)`);
+                  }}
+                  style={{ padding: "5px 10px", border: 0, borderRadius: 5, background: "#d50b27", color: "#fff", fontWeight: 700, fontSize: 12, cursor: "pointer", whiteSpace: "nowrap" }}
+                >
+                  Áp dụng ngay
+                </button>
+              </div>
+            )}
+
             <div className="form-row-2">
               <label>
                 Chính sách ưu đãi 2027
                 <select
                   value={discountPolicy}
-                  onChange={(e) => setDiscountPolicy(e.target.value as DiscountPolicyId)}
+                  onChange={(e) => {
+                    setDiscountPolicy(e.target.value as DiscountPolicyId);
+                    setCustomDiscountLabel("");
+                  }}
                 >
                   {DISCOUNT_POLICIES_2027.map((policy) => (
                     <option key={policy.id} value={policy.id}>
@@ -412,7 +449,10 @@ export function InvoiceExportModal({
                     min={0}
                     max={100}
                     value={customDiscountValue}
-                    onChange={(e) => setCustomDiscountValue(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+                    onChange={(e) => {
+                      setCustomDiscountLabel("");
+                      setCustomDiscountValue(Math.max(0, Math.min(100, Number(e.target.value) || 0)));
+                    }}
                   />
                 </label>
               ) : discountPolicy === "custom_fixed" ? (

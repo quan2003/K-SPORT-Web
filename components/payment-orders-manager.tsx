@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { InvoiceExportModal, type InvoiceSeed } from "@/components/admin/invoice-export-modal";
+import { AdminNoticeModal, normalizeAdminNotice } from "@/components/admin/notice-modal";
 
 type Order = {
   id: string;
@@ -155,11 +156,6 @@ export function PaymentOrdersManager() {
           </button>
         </div>
       </header>
-      {message && (
-        <p className="orders-message" role="status">
-          {message}
-        </p>
-      )}
       <div className="orders-stats">
         <div>
           <span>Tổng đơn</span>
@@ -485,6 +481,7 @@ export function PaymentOrdersManager() {
       )}
 
       {invoiceSeed && <InvoiceExportModal seed={invoiceSeed} onClose={() => setInvoiceSeed(null)} />}
+      <AdminNoticeModal notice={normalizeAdminNotice(message)} onClose={() => setMessage("")} />
     </section>
   );
 }

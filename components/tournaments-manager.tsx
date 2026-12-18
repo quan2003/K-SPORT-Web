@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { AdminNoticeModal, normalizeAdminNotice } from "@/components/admin/notice-modal";
 
 type Tournament = {
   id: string;
@@ -171,12 +172,6 @@ export function TournamentsManager() {
         </button>
       </header>
 
-      {message && (
-        <p className="orders-message" role="status">
-          {message}
-        </p>
-      )}
-
       <div className="tournament-tools">
         <input
           value={query}
@@ -286,6 +281,8 @@ export function TournamentsManager() {
           </div>
         </div>
       )}
+
+      <AdminNoticeModal notice={normalizeAdminNotice(message)} onClose={() => setMessage("")} />
     </section>
   );
 }
