@@ -3,51 +3,53 @@ import Link from "next/link";
 import { InternalLayout } from "@/components/portal-ui";
 import { HomeCta } from "@/components/home/home-cta";
 
+const CLUB_APP_URL = (process.env.NEXT_PUBLIC_CLUB_APP_URL || "https://clb.k-sport.net").replace(/\/+$/, "");
+
 export const metadata: Metadata = {
-  title: "Module Quản Lý CLB & Võ Đường Karate | K-SPORT",
+  title: "Quản Lý CLB, Học Phí & Cổng Phụ Huynh | K-SPORT",
   description:
-    "Giải pháp số hóa toàn diện cho Câu lạc bộ và Võ đường Karate: Quản lý võ sinh, điểm danh lớp học, thu học phí, tổ chức thi thăng đai và đăng ký giải đấu.",
+    "Nền tảng số hóa Câu lạc bộ & Võ đường Karate: Quản lý võ sinh, điểm danh lớp học, thu học phí VietQR, thi thăng đai và Cổng Phụ Huynh trực tuyến.",
 };
 
 const CLUB_MODULES = [
   {
-    badge: "HỒ SƠ VÕ SINH",
-    title: "Quản Lý Võ Sinh & Lịch Sử Cấp Đai",
-    desc: "Lưu trữ tập trung thông tin võ sinh, phụ huynh, ảnh thẻ, cấp đai hiện tại, ngày nhập môn và lịch sử thi đấu tại các giải.",
+    badge: "HỒ SƠ VÕ SINH & ĐIỂM DANH",
+    title: "Quản Lý Võ Sinh, Lớp Học & Chuyên Cần",
+    desc: "Lưu trữ tập trung hồ sơ võ sinh, cấp đai hiện tại, lịch tập theo ca và điểm danh nhanh ngay trên điện thoại tại võ đường.",
     bullets: [
-      "Phân nhóm theo cơ sở, lớp học và trình độ đai",
-      "Theo dõi thâm niên tập luyện và điều kiện dự thi lên đai",
-      "Xuất danh sách chuẩn để nộp đăng ký giải chỉ với 1 click",
+      "Phân lớp theo cơ sở, khung giờ và HLV phụ trách riêng",
+      "Điểm danh nhanh theo buổi tập, tự động cộng số buổi tích lũy",
+      "Xuất danh sách VĐV chuẩn để đăng ký giải đấu K-SPORT",
     ],
   },
   {
-    badge: "ĐIỂM DANH & LỊCH TẬP",
-    title: "Điểm Danh Nhanh & Theo Dõi Chuyên Cần",
-    desc: "HLV điểm danh ngay trên điện thoại hoặc máy tính bảng tại phòng tập, tự động thống kê tỷ lệ chuyên cần của từng võ sinh hàng tháng.",
+    badge: "HỌC PHÍ & VIETQR",
+    title: "Quản Lý Học Phí Tự Động & Nhắc Phí",
+    desc: "Theo dõi công nợ học phí theo tháng, sinh mã thanh toán VietQR riêng cho từng võ sinh và ghi nhận đối soát minh bạch.",
     bullets: [
-      "Điểm danh theo ca tập, điểm tập hoặc quét mã thẻ võ sinh",
-      "Báo cáo chuyên cần gửi phụ huynh minh bạch",
-      "Quản lý lịch dạy của trợ giảng và huấn luyện viên",
+      "Tự động tính học phí theo kỳ và trạng thái đã đóng / chưa đóng",
+      "Hỗ trợ mã VietQR chuyển khoản nhanh, hạn chế sai sót",
+      "Nhắc lịch đóng học phí & báo vắng buổi học qua Zalo / SMS",
     ],
   },
   {
-    badge: "HỌC PHÍ & TÀI CHÍNH",
-    title: "Quản Lý Học Phí, Đồng Phục & Doanh Thu",
-    desc: "Theo dõi công nợ học phí theo tháng/quý, ghi nhận thanh toán tiền mặt hoặc chuyển khoản VietQR, hạn chế thất thoát và quên thu.",
+    badge: "CỔNG PHỤ HUYNH",
+    title: "Cổng Phụ Huynh Trực Tuyến Không Cần Cài App",
+    desc: "Mỗi võ sinh có một đường link riêng cho phụ huynh xem chuyên cần, học phí, cấp đai và thông báo từ võ đường ngay trên trình duyệt di động.",
     bullets: [
-      "Nhắc lịch đóng học phí tự động theo chu kỳ",
-      "Quản lý thu chi võ phục, dụng cụ bảo hộ và lệ phí thi đai",
-      "Báo cáo doanh thu theo từng cơ sở võ đường trực quan",
+      "Phụ huynh mở link xem ngay, không cần tải ứng dụng hay nhớ mật khẩu",
+      "Hiển thị rõ lịch sử điểm danh, số buổi đã tập và cấp đai hiện tại",
+      "Xem hóa đơn học phí và quét mã VietQR đóng phí trực tiếp",
     ],
   },
   {
-    badge: "THI THĂNG ĐAI & GIẢI NỘI BỘ",
-    title: "Tổ Chức Kỳ Thi Lên Đai & Giải Giao Hữu",
-    desc: "Chủ động tổ chức kỳ thi nâng đai định kỳ hoặc giải đấu nội bộ CLB ngay trên nền tảng K-SPORT với phiếu điểm chuẩn hóa.",
+    badge: "THI THĂNG ĐAI",
+    title: "Tổ Chức Kỳ Thi Lên Đai Định Kỳ",
+    desc: "Lọc tự động võ sinh đủ số buổi dự thi lên đai, chấm điểm thực hành và cập nhật cấp đai mới đồng bộ vào hồ sơ.",
     bullets: [
-      "Lập danh sách thí sinh dự thi theo từng cấp đai",
-      "Chấm điểm Kata / Kihon / Kumite và in giấy chứng nhận",
-      "Cập nhật cấp đai mới tự động vào hồ sơ võ sinh sau kỳ thi",
+      "Kiểm tra điều kiện số buổi tích lũy trước kỳ thi",
+      "Quản lý danh sách thí sinh theo từng cấp đai mục tiêu",
+      "Lưu giữ lịch sử thăng đai xuyên suốt quá trình tập luyện",
     ],
   },
 ];
@@ -55,23 +57,23 @@ const CLUB_MODULES = [
 const WORKFLOW_STEPS = [
   {
     step: "Bước 01",
-    title: "Khởi tạo CLB / Võ đường",
-    desc: "Thiết lập tên võ đường, các cơ sở tập luyện, khung giờ lớp học và mức học phí chuẩn.",
+    title: "Đăng nhập tại clb.k-sport.net",
+    desc: "Truy cập ứng dụng Quản lý CLB K-SPORT bằng tài khoản Chủ CLB hoặc HLV được cấp.",
   },
   {
     step: "Bước 02",
-    title: "Nhập danh sách võ sinh",
-    desc: "Import nhanh từ file Excel hiện có hoặc thêm mới từng võ sinh kèm thông tin phụ huynh.",
+    title: "Thiết lập lớp & võ sinh",
+    desc: "Tạo lớp học, thêm danh sách võ sinh và thiết lập mức học phí hàng tháng cho từng nhóm.",
   },
   {
     step: "Bước 03",
-    title: "Vận hành hàng ngày",
-    desc: "HLV điểm danh lớp, theo dõi học phí và cập nhật kết quả các kỳ thi thăng đai định kỳ.",
+    title: "Điểm danh & thu học phí",
+    desc: "HLV điểm danh trên lớp, hệ thống tự động cập nhật chuyên cần và tạo mã VietQR thu học phí.",
   },
   {
     step: "Bước 04",
-    title: "Đồng bộ đi thi đấu giải",
-    desc: "Chọn võ sinh đủ điều kiện và đẩy thẳng danh sách sang các giải đấu trên hệ thống K-SPORT.",
+    title: "Gửi link Cổng Phụ Huynh",
+    desc: "Chia sẻ link theo dõi riêng cho phụ huynh và đồng bộ VĐV đi thi đấu trên cổng K-SPORT.",
   },
 ];
 
@@ -81,17 +83,22 @@ export default function ClubManagementPage() {
       <section className="ks-events-hero-section">
         <div className="ks-section-container">
           <div className="ks-events-hero-content">
-            <span className="ks-eyebrow-tag">MODULE QUẢN LÝ CÂU LẠC BỘ &amp; VÕ ĐƯỜNG</span>
-            <h1 className="ks-events-hero-title">Quản Lý Võ Đường Chuyên Nghiệp Với K-SPORT</h1>
+            <span className="ks-eyebrow-tag">QUẢN LÝ CÂU LẠC BỘ · HỌC PHÍ · CỔNG PHỤ HUYNH</span>
+            <h1 className="ks-events-hero-title">Ứng Dụng Quản Lý Võ Đường K-SPORT</h1>
             <p className="ks-events-hero-sub">
-              Số hóa toàn bộ hoạt động của CLB / Võ đường Karate: quản lý võ sinh, điểm danh, học phí, kỳ thi thăng đai và liên thông đăng ký giải đấu toàn quốc.
+              Một hệ sinh thái thống nhất cho Chủ CLB, Huấn luyện viên và Phụ huynh: điểm danh lớp tập, quản lý học phí VietQR, tổ chức thi thăng đai và theo dõi trực tuyến tại clb.k-sport.net.
             </p>
             <div className="ks-hero-download-actions">
-              <Link href="/pricing#club-pricing" className="ks-btn ks-btn-primary">
+              <a
+                href={`${CLUB_APP_URL}/login`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ks-btn ks-btn-primary"
+              >
+                Dùng Thử / Đăng Nhập Ứng Dụng CLB
+              </a>
+              <Link href="/pricing#club-pricing" className="ks-btn ks-btn-outline-white">
                 Xem Bảng Giá Gói CLB
-              </Link>
-              <Link href="/contact" className="ks-btn ks-btn-outline-white">
-                Đăng Ký Dùng Thử Miễn Phí
               </Link>
             </div>
           </div>
@@ -101,8 +108,8 @@ export default function ClubManagementPage() {
       <section className="ks-subpage-section">
         <div className="ks-section-container">
           <div className="ks-subpage-head">
-            <span className="ks-why-eyebrow">4 PHÂN HỆ CHỨC NĂNG</span>
-            <h2>Đầy Đủ Công Cụ Cho Chủ CLB &amp; Huấn Luyện Viên</h2>
+            <span className="ks-why-eyebrow">4 PHÂN HỆ CỐT LÕI</span>
+            <h2>Đầy Đủ Công Cụ Cho Võ Đường &amp; Cổng Phụ Huynh</h2>
           </div>
 
           <div className="ks-club-modules-grid">
@@ -125,7 +132,7 @@ export default function ClubManagementPage() {
       <section className="ks-subpage-section is-muted">
         <div className="ks-section-container">
           <div className="ks-subpage-head">
-            <span className="ks-why-eyebrow">QUY TRÌNH ÁP DỤNG</span>
+            <span className="ks-why-eyebrow">QUY TRÌNH VẬN HÀNH</span>
             <h2>Bắt Đầu Số Hóa Võ Đường Chỉ Trong 4 Bước</h2>
           </div>
 
@@ -140,11 +147,16 @@ export default function ClubManagementPage() {
           </div>
 
           <div className="ks-why-cta-bar">
-            <Link href="/pricing#club-pricing" className="ks-btn ks-btn-primary">
-              Xem Bảng Giá Gói Quản Lý CLB
-            </Link>
-            <Link href="/why-ksport" className="ks-btn ks-btn-outline-dark">
-              Tại Sao Chọn K-SPORT?
+            <a
+              href={`${CLUB_APP_URL}/login`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ks-btn ks-btn-primary"
+            >
+              Mở Ứng Dụng Quản Lý CLB (clb.k-sport.net)
+            </a>
+            <Link href="/contact" className="ks-btn ks-btn-outline-dark">
+              Đăng Ký Tư Vấn &amp; Cấp Tài Khoản
             </Link>
           </div>
         </div>
@@ -154,4 +166,3 @@ export default function ClubManagementPage() {
     </InternalLayout>
   );
 }
-

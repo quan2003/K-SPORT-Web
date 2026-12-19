@@ -98,12 +98,13 @@ export function AdminTrustedClubsManager() {
         method: "POST",
         body: fd,
       });
-      const data = (await res.json()) as { url?: string; message?: string };
-      if (!res.ok || !data.url) {
+      const data = (await res.json()) as { fileUrl?: string; url?: string; message?: string };
+      const uploadedUrl = data.fileUrl || data.url;
+      if (!res.ok || !uploadedUrl) {
         setMessage({ type: "err", text: data.message || "Tải ảnh logo thất bại" });
         return;
       }
-      setForm((prev) => ({ ...prev, logo: data.url }));
+      setForm((prev) => ({ ...prev, logo: uploadedUrl }));
       setMessage({ type: "ok", text: "Đã tải lên logo CLB / Võ đường" });
     } catch {
       setMessage({ type: "err", text: "Lỗi kết nối khi tải ảnh logo" });
@@ -394,15 +395,39 @@ export function AdminTrustedClubsManager() {
             />
           </label>
 
-          <label style={{ display: "grid", gap: 6, fontSize: 13.5, fontWeight: 600 }}>
+          <label style={{ display: "grid", gap: 6, fontSize: 13.5, fontWeight: 600, minWidth: 0 }}>
             <span>Logo URL hoặc Tải ảnh lên</span>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", width: "100%", minWidth: 0 }}>
+              {form.logo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={form.logo}
+                  alt="Logo xem trước"
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 8,
+                    objectFit: "contain",
+                    border: "1px solid #cbd5e1",
+                    background: "#ffffff",
+                    flexShrink: 0,
+                  }}
+                />
+              )}
               <input
                 type="text"
                 value={form.logo ?? ""}
                 onChange={(e) => setForm({ ...form, logo: e.target.value })}
-                placeholder="/images/... hoặc tải ảnh"
-                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", flex: 1, minWidth: 0 }}
+                placeholder="/uploads/... hoặc tải ảnh"
+                style={{
+                  padding: "9px 12px",
+                  borderRadius: 8,
+                  border: "1px solid #cbd5e1",
+                  flex: "1 1 0%",
+                  width: 0,
+                  minWidth: 0,
+                  boxSizing: "border-box",
+                }}
               />
               <label
                 style={{
@@ -415,6 +440,7 @@ export function AdminTrustedClubsManager() {
                   fontWeight: 700,
                   cursor: uploadingLogo ? "wait" : "pointer",
                   whiteSpace: "nowrap",
+                  flexShrink: 0,
                 }}
               >
                 {uploadingLogo ? "Đang tải..." : "Tải ảnh"}

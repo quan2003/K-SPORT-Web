@@ -635,29 +635,46 @@
   color: #e2e8f0;
 }
 
-/* Quick Booking Modal */
-.page :global(.cs-modal-backdrop) {
+/* Quick Booking Modal (portaled to document.body) */
+:global(.cs-modal-backdrop) {
+  --red: #d50b27;
+  --blue: #073b7a;
+  --navy: #061a34;
+  --ink: #111820;
+  --muted: #536071;
+  --cs-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 1000;
   background: rgba(6, 26, 52, 0.72);
-  display: grid;
-  place-items: center;
-  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: cs-modal-fade 200ms ease-out both;
 }
 
-.page :global(.cs-modal-dialog) {
+:global(.cs-modal-backdrop) * {
+  box-sizing: border-box;
+}
+
+:global(.cs-modal-backdrop .cs-modal-dialog) {
   width: min(100%, 540px);
+  margin: auto;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #ffffff;
   color: var(--ink);
   border-top: 5px solid var(--red);
-  padding: clamp(24px, 3.5vw, 34px);
+  padding: clamp(22px, 3.5vw, 34px);
   box-shadow: 0 28px 64px rgba(4, 16, 33, 0.35);
   animation: cs-modal-rise 280ms var(--cs-ease-expo) both;
 }
 
-.page :global(.cs-modal-head) {
+:global(.cs-modal-backdrop .cs-modal-head) {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -665,21 +682,24 @@
   margin-bottom: 20px;
 }
 
-.page :global(.cs-modal-title) {
+:global(.cs-modal-backdrop .cs-modal-title) {
+  font-family: "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  text-wrap: balance;
   font-size: clamp(1.9rem, 3vw, 2.4rem);
   line-height: 1.05;
   color: var(--navy);
   margin: 0 0 8px;
 }
 
-.page :global(.cs-modal-sub) {
+:global(.cs-modal-backdrop .cs-modal-sub) {
   margin: 0;
   font-size: 15px;
   line-height: 1.5;
   color: var(--muted);
 }
 
-.page :global(.cs-modal-close) {
+:global(.cs-modal-backdrop .cs-modal-close) {
   width: 44px;
   height: 44px;
   border: 1px solid #d5dce5;
@@ -691,45 +711,53 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
+  touch-action: manipulation;
   transition: background-color 160ms ease, color 160ms ease;
 }
 
-.page :global(.cs-modal-close:hover) {
+:global(.cs-modal-backdrop .cs-modal-close:hover) {
   background: var(--red);
   border-color: var(--red);
   color: #ffffff;
 }
 
-.page :global(.cs-modal-form) {
+:global(.cs-modal-backdrop .cs-modal-close:focus-visible),
+:global(.cs-modal-backdrop .cs-modal-mode-btn:focus-visible),
+:global(.cs-modal-backdrop .cs-button:focus-visible) {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+:global(.cs-modal-backdrop .cs-modal-form) {
   display: grid;
   gap: 16px;
 }
 
-.page :global(.cs-field) {
+:global(.cs-modal-backdrop .cs-field) {
   display: grid;
   gap: 7px;
 }
 
-.page :global(.cs-field label),
-.page :global(.cs-field-label) {
+:global(.cs-modal-backdrop .cs-field label),
+:global(.cs-modal-backdrop .cs-field-label) {
   font-size: 14px;
   font-weight: 700;
   color: var(--navy);
 }
 
-.page :global(.cs-field-hint) {
+:global(.cs-modal-backdrop .cs-field-hint) {
   font-size: 12.5px;
   color: #475569;
   line-height: 1.45;
 }
 
-.page :global(.cs-modal-mode-row) {
+:global(.cs-modal-backdrop .cs-modal-mode-row) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
-.page :global(.cs-modal-mode-btn) {
+:global(.cs-modal-backdrop .cs-modal-mode-btn) {
   min-height: 44px;
   padding: 8px 12px;
   border: 1.5px solid #cbd5e1;
@@ -737,23 +765,25 @@
   color: var(--navy);
   font: 700 14px/1.2 Barlow, sans-serif;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
-.page :global(.cs-modal-mode-btn:hover) {
+:global(.cs-modal-backdrop .cs-modal-mode-btn:hover) {
   border-color: var(--navy);
 }
 
-.page :global(.cs-modal-mode-btn.is-active) {
+:global(.cs-modal-backdrop .cs-modal-mode-btn.is-active) {
   border-color: var(--red);
   background: var(--red);
   color: #ffffff;
 }
 
-.page :global(.cs-field label span) {
+:global(.cs-modal-backdrop .cs-field label span) {
   color: var(--red);
 }
 
-.page :global(.cs-field input) {
+:global(.cs-modal-backdrop .cs-field input) {
+  width: 100%;
   min-height: 46px;
   padding: 10px 14px;
   border: 1.5px solid #cbd5e1;
@@ -763,12 +793,12 @@
   font-size: 16px;
 }
 
-.page :global(.cs-field input:focus-visible) {
+:global(.cs-modal-backdrop .cs-field input:focus-visible) {
   outline: 3px solid rgba(213, 11, 39, 0.25);
   border-color: var(--red);
 }
 
-.page :global(.cs-modal-error) {
+:global(.cs-modal-backdrop .cs-modal-error) {
   margin: 0;
   padding: 10px 12px;
   background: #fef2f2;
@@ -778,7 +808,7 @@
   font-weight: 600;
 }
 
-.page :global(.cs-modal-notice) {
+:global(.cs-modal-backdrop .cs-modal-notice) {
   margin: 0;
   padding: 10px 12px;
   background: #eff6ff;
@@ -788,21 +818,45 @@
   font-weight: 600;
 }
 
-.page :global(.cs-modal-actions) {
+:global(.cs-modal-backdrop .cs-modal-actions) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-top: 6px;
 }
 
-.page :global(.cs-button-zalo) {
+:global(.cs-modal-backdrop .cs-button) {
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  border: 0;
+  font: 700 15px/1.2 Barlow, sans-serif;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: transform 220ms var(--cs-ease-expo), background-color 180ms ease, color 180ms ease;
+}
+
+:global(.cs-modal-backdrop .cs-button-primary) {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+:global(.cs-modal-backdrop .cs-button-zalo) {
   background: var(--navy);
   color: #ffffff;
   padding: 0 20px;
 }
 
 @media (hover: hover) {
-  .page :global(.cs-button-zalo:hover) {
+  :global(.cs-modal-backdrop .cs-button:hover) {
+    transform: translateY(-2px);
+  }
+  :global(.cs-modal-backdrop .cs-button-zalo:hover) {
     background: var(--blue);
   }
 }
@@ -818,7 +872,20 @@
 }
 
 @media (max-width: 560px) {
-  .page :global(.cs-modal-actions) {
+  :global(.cs-modal-backdrop) {
+    padding: 12px;
+  }
+  :global(.cs-modal-backdrop .cs-modal-dialog) {
+    max-height: calc(100dvh - 24px);
+    padding: 20px 16px;
+  }
+  :global(.cs-modal-backdrop .cs-modal-head) {
+    margin-bottom: 14px;
+  }
+  :global(.cs-modal-backdrop .cs-modal-form) {
+    gap: 12px;
+  }
+  :global(.cs-modal-backdrop .cs-modal-actions) {
     grid-template-columns: 1fr;
   }
 }

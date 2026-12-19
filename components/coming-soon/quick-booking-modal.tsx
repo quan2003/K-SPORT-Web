@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 const CONTACT_EMAIL = "lienhe@k-sport.net";
 const ZALO_URL = "https://zalo.me/0336440523";
@@ -41,7 +42,9 @@ export function QuickBookingButton({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
-        triggerRef.current?.focus();
+        setError("");
+        setNotice("");
+        window.setTimeout(() => triggerRef.current?.focus(), 10);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -131,161 +134,164 @@ export function QuickBookingButton({
         </svg>
       </button>
 
-      {open && (
-        <div
-          className="cs-modal-backdrop"
-          role="presentation"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal();
-          }}
-        >
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="cs-modal-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
+            className="cs-modal-backdrop"
+            role="presentation"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeModal();
+            }}
           >
-            <div className="cs-modal-head">
-              <div>
-                <h2 id={titleId} className="cs-modal-title">
-                  Giữ lịch ưu đãi 2026
-                </h2>
-                <p className="cs-modal-sub">
-                  Điền thông tin ngắn gọn để mở email gửi trực tiếp tới {CONTACT_EMAIL} hoặc nhắn Zalo với Lưu Quân.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="cs-modal-close"
-                onClick={closeModal}
-                aria-label="Đóng hộp thoại đăng ký"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form className="cs-modal-form" onSubmit={handleSubmit} noValidate>
-              <div className="cs-field">
-                <label htmlFor="cs-book-name">
-                  Họ và tên <span aria-hidden="true">*</span>
-                </label>
-                <input
-                  ref={nameInputRef}
-                  id="cs-book-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Ví dụ: Nguyễn Văn A"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="cs-field">
-                <label htmlFor="cs-book-phone">
-                  Số điện thoại / Zalo <span aria-hidden="true">*</span>
-                </label>
-                <input
-                  id="cs-book-phone"
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  placeholder="Ví dụ: 09xx xxx xxx"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="cs-field">
-                <label htmlFor="cs-book-org">
-                  Tên đơn vị / CLB / Giải dự kiến
-                </label>
-                <input
-                  id="cs-book-org"
-                  name="organization"
-                  type="text"
-                  autoComplete="organization"
-                  placeholder="Ví dụ: CLB Karate Quận 1 · Giải trẻ tháng 02/2027"
-                  value={organization}
-                  onChange={(e) => setOrganization(e.target.value)}
-                />
-              </div>
-
-              <div className="cs-field">
-                <span className="cs-field-label">Hình thức triển khai dự kiến</span>
-                <div className="cs-modal-mode-row" role="radiogroup" aria-label="Hình thức triển khai dự kiến">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={mode === "self"}
-                    className={`cs-modal-mode-btn ${mode === "self" ? "is-active" : ""}`}
-                    onClick={() => setMode("self")}
-                  >
-                    Tự vận hành
-                  </button>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={mode === "onsite"}
-                    className={`cs-modal-mode-btn ${mode === "onsite" ? "is-active" : ""}`}
-                    onClick={() => setMode("onsite")}
-                  >
-                    Hỗ trợ tại sân
-                  </button>
+            <div
+              className="cs-modal-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={titleId}
+            >
+              <div className="cs-modal-head">
+                <div>
+                  <h2 id={titleId} className="cs-modal-title">
+                    Giữ lịch ưu đãi 2026
+                  </h2>
+                  <p className="cs-modal-sub">
+                    Điền thông tin ngắn gọn để mở email gửi trực tiếp tới {CONTACT_EMAIL} hoặc nhắn Zalo với Lưu Quân.
+                  </p>
                 </div>
-              </div>
-
-              {mode === "onsite" && (
-                <div className="cs-field">
-                  <label htmlFor="cs-book-days">
-                    Giải diễn ra mấy ngày? (tính phí KTV hỗ trợ tại sân)
-                  </label>
-                  <input
-                    id="cs-book-days"
-                    name="days"
-                    type="number"
-                    min={1}
-                    max={15}
-                    value={days}
-                    onChange={(e) => setDays(Math.max(1, Math.min(15, Number(e.target.value) || 1)))}
-                  />
-                  <small className="cs-field-hint">
-                    {days > 1
-                      ? `Ngày đầu đã gồm trong gói Hỗ trợ tại sân · từ ngày thứ 2 tính thêm ${days - 1} ngày × 400.000đ = ${new Intl.NumberFormat("vi-VN").format((days - 1) * 400_000)}đ.`
-                      : "Đã gồm 01 kỹ thuật viên trong ngày thi đấu đầu tiên. Từ ngày thứ 2: +400.000đ/ngày."}
-                  </small>
-                </div>
-              )}
-
-              {error && (
-                <p className="cs-modal-error" role="alert">
-                  {error}
-                </p>
-              )}
-              {notice && (
-                <p className="cs-modal-notice" role="status">
-                  {notice}
-                </p>
-              )}
-
-              <div className="cs-modal-actions">
-                <button type="submit" className="cs-button cs-button-primary">
-                  Gửi thông tin qua Email
-                </button>
                 <button
                   type="button"
-                  className="cs-button cs-button-zalo"
-                  onClick={handleOpenZalo}
+                  className="cs-modal-close"
+                  onClick={closeModal}
+                  aria-label="Đóng hộp thoại đăng ký"
                 >
-                  Nhắn Zalo 0336 440 523
+                  ✕
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              <form className="cs-modal-form" onSubmit={handleSubmit} noValidate>
+                <div className="cs-field">
+                  <label htmlFor="cs-book-name">
+                    Họ và tên <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    ref={nameInputRef}
+                    id="cs-book-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Ví dụ: Nguyễn Văn A"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="cs-field">
+                  <label htmlFor="cs-book-phone">
+                    Số điện thoại / Zalo <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="cs-book-phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="Ví dụ: 09xx xxx xxx"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="cs-field">
+                  <label htmlFor="cs-book-org">
+                    Tên đơn vị / CLB / Giải dự kiến
+                  </label>
+                  <input
+                    id="cs-book-org"
+                    name="organization"
+                    type="text"
+                    autoComplete="organization"
+                    placeholder="Ví dụ: CLB Karate Quận 1 · Giải trẻ tháng 02/2027"
+                    value={organization}
+                    onChange={(e) => setOrganization(e.target.value)}
+                  />
+                </div>
+
+                <div className="cs-field">
+                  <span className="cs-field-label">Hình thức triển khai dự kiến</span>
+                  <div className="cs-modal-mode-row" role="radiogroup" aria-label="Hình thức triển khai dự kiến">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={mode === "self"}
+                      className={`cs-modal-mode-btn ${mode === "self" ? "is-active" : ""}`}
+                      onClick={() => setMode("self")}
+                    >
+                      Tự vận hành
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={mode === "onsite"}
+                      className={`cs-modal-mode-btn ${mode === "onsite" ? "is-active" : ""}`}
+                      onClick={() => setMode("onsite")}
+                    >
+                      Hỗ trợ tại sân
+                    </button>
+                  </div>
+                </div>
+
+                {mode === "onsite" && (
+                  <div className="cs-field">
+                    <label htmlFor="cs-book-days">
+                      Giải diễn ra mấy ngày? (tính phí KTV hỗ trợ tại sân)
+                    </label>
+                    <input
+                      id="cs-book-days"
+                      name="days"
+                      type="number"
+                      min={1}
+                      max={15}
+                      value={days}
+                      onChange={(e) => setDays(Math.max(1, Math.min(15, Number(e.target.value) || 1)))}
+                    />
+                    <small className="cs-field-hint">
+                      {days > 1
+                        ? `Ngày đầu đã gồm trong gói Hỗ trợ tại sân · từ ngày thứ 2 tính thêm ${days - 1} ngày × 400.000đ = ${new Intl.NumberFormat("vi-VN").format((days - 1) * 400_000)}đ.`
+                        : "Đã gồm 01 kỹ thuật viên trong ngày thi đấu đầu tiên. Từ ngày thứ 2: +400.000đ/ngày."}
+                    </small>
+                  </div>
+                )}
+
+                {error && (
+                  <p className="cs-modal-error" role="alert">
+                    {error}
+                  </p>
+                )}
+                {notice && (
+                  <p className="cs-modal-notice" role="status">
+                    {notice}
+                  </p>
+                )}
+
+                <div className="cs-modal-actions">
+                  <button type="submit" className="cs-button cs-button-primary">
+                    Gửi thông tin qua Email
+                  </button>
+                  <button
+                    type="button"
+                    className="cs-button cs-button-zalo"
+                    onClick={handleOpenZalo}
+                  >
+                    Nhắn Zalo 0336 440 523
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
