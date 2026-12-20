@@ -6,6 +6,13 @@ const PUBLIC_DURING_COMING_SOON = new Set([
   "/coming-soon", "/api/auth/logout", "/api/auth/me",
 ]);
 
+function isPublicDuringComingSoon(pathname: string): boolean {
+  if (PUBLIC_DURING_COMING_SOON.has(pathname)) return true;
+  if (pathname === "/dang-ky" || pathname.startsWith("/dang-ky/")) return true;
+  if (pathname === "/api/registration" || pathname.startsWith("/api/registration/")) return true;
+  return false;
+}
+
 function hasAuthorizedSession(request: NextRequest): boolean {
   const userToken = request.cookies.get(USER_SESSION_COOKIE)?.value;
   const adminToken = request.cookies.get(ADMIN_TOKEN_COOKIE)?.value;
@@ -22,7 +29,7 @@ export function proxy(request: NextRequest) {
     requestHeaders.set("x-ksport-coming-soon", "1");
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
-  if (PUBLIC_DURING_COMING_SOON.has(pathname) || hasAuthorizedSession(request)) return NextResponse.next();
+  if (isPublicDuringComingSoon(pathname) || hasAuthorizedSession(request)) return NextResponse.next();
   if (pathname.startsWith("/api/")) {
     return NextResponse.json(
       { error: "K-SPORT đang trong chế độ chuẩn bị ra mắt.", code: "COMING_SOON" },
