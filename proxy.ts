@@ -3,11 +3,14 @@ import { ADMIN_TOKEN_COOKIE, parseUserSessionToken, USER_SESSION_COOKIE } from "
 import { getComingSoonAllowedRoles, isComingSoonEnabled } from "@/lib/coming-soon";
 
 const PUBLIC_DURING_COMING_SOON = new Set([
-  "/coming-soon", "/api/auth/logout", "/api/auth/me",
+  "/coming-soon",
+  "/login",
 ]);
 
 function isPublicDuringComingSoon(pathname: string): boolean {
   if (PUBLIC_DURING_COMING_SOON.has(pathname)) return true;
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return true;
+  if (pathname.startsWith("/api/auth/")) return true;
   if (pathname === "/dang-ky" || pathname.startsWith("/dang-ky/")) return true;
   if (pathname === "/api/registration" || pathname.startsWith("/api/registration/")) return true;
   return false;
