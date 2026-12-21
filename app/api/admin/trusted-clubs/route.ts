@@ -15,7 +15,7 @@ export async function GET() {
     return NextResponse.json({ message: "Phiên đăng nhập hết hạn" }, { status: 401 });
   }
 
-  const config = getTrustedClubsConfig();
+  const config = await getTrustedClubsConfig();
   return NextResponse.json(config);
 }
 
@@ -32,7 +32,7 @@ export async function PATCH(request: Request) {
       subheading?: string;
     };
 
-    const updated = saveTrustedClubsConfig({
+    const updated = await saveTrustedClubsConfig({
       showOnHome: body.showOnHome,
       heading: body.heading,
       subheading: body.subheading,
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Vui lòng nhập tên CLB / Võ đường" }, { status: 400 });
     }
 
-    const item = addTrustedClub(body);
+    const item = await addTrustedClub(body);
     revalidatePath("/");
 
     return NextResponse.json({ item, message: "Thêm CLB / Võ đường thành công" }, { status: 201 });

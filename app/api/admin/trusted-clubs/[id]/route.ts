@@ -13,7 +13,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { id } = await params;
   try {
     const updates = (await request.json()) as Partial<TrustedClubItem>;
-    const updated = updateTrustedClub(id, updates);
+    const updated = await updateTrustedClub(id, updates);
     if (!updated) {
       return NextResponse.json({ message: "Không tìm thấy CLB / Võ đường" }, { status: 404 });
     }
@@ -32,7 +32,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   }
 
   const { id } = await params;
-  const deleted = deleteTrustedClub(id);
+  const deleted = await deleteTrustedClub(id);
   if (!deleted) {
     return NextResponse.json({ message: "Không tìm thấy CLB / Võ đường để xóa" }, { status: 404 });
   }

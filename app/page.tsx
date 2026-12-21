@@ -42,13 +42,14 @@ export default async function Home({
     redirect(`/athletes/${encodeURIComponent(code)}${query}`);
   }
 
-  const [events, matches, news, ranking, banners, athletes] = await Promise.all([
+  const [events, matches, news, ranking, banners, athletes, trustedClubsConfig] = await Promise.all([
     getEvents(),
     getSchedule(),
     getNews(),
     getRanking(),
     getBanners(),
     getAthletes(),
+    getTrustedClubsConfig(),
   ]);
 
   const nonTestEvents = events.filter(
@@ -73,7 +74,6 @@ export default async function Home({
 
   const sortedMatches = sortMatches(liveOrUpcomingMatches);
   const featuredAthlete = athletes.length > 0 ? athletes[0] : null;
-  const trustedClubsConfig = getTrustedClubsConfig();
 
   return (
     <>

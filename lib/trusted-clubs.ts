@@ -15,6 +15,31 @@ export {
 };
 
 const DATA_FILE = path.join(process.cwd(), ".data", "trusted-clubs.json");
+const DEFAULT_SUPABASE_URL = "https://qjipcijesxlwnqdrsljl.supabase.co";
+const DEFAULT_SUPABASE_KEY = "sb_publishable_xbGNC6A3fRVrtr7YEmV8tA_EwyB2t39";
+
+function getSupabaseConfig() {
+  const url = (
+    process.env.REGISTRATION_SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_REGISTRATION_SUPABASE_URL ||
+    DEFAULT_SUPABASE_URL
+  ).replace(/\/$/, "");
+  const key =
+    process.env.REGISTRATION_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_REGISTRATION_SUPABASE_ANON_KEY ||
+    DEFAULT_SUPABASE_KEY;
+  return { url, key };
+}
+
+function supabaseHeaders(extra?: Record<string, string>): HeadersInit {
+  const { key } = getSupabaseConfig();
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    "Content-Type": "application/json",
+    ...extra,
+  };
+}
 
 const globalStore = globalThis as typeof globalThis & {
   __ksport_trusted_clubs?: TrustedClubsConfig;
@@ -96,7 +121,7 @@ function sanitizeConfig(raw: Partial<TrustedClubsConfig> | null | undefined): Tr
   };
 }
 
-export function getTrustedClubsConfig(): TrustedClubsConfig {
+function readLocalTrustedClubsConfig(): TrustedClubsConfig {
   try {
     if (fs.existsSync(DATA_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")) as Partial<TrustedClubsConfig>;
@@ -115,8 +140,36 @@ export function getTrustedClubsConfig(): TrustedClubsConfig {
   return globalStore.__ksport_trusted_clubs;
 }
 
-export function saveTrustedClubsConfig(input: Partial<TrustedClubsConfig>): TrustedClubsConfig {
-  const current = getTrustedClubsConfig();
+export async function getTrustedClubsConfig(): Promise<TrustedClubsConfig> {
+  try {
+    const { url } = getSupabaseConfig();
+    const res = await fetch(
+      `${url}/rest/v1/trusted_clubs_config?id=eq.default&select=data,updated_at&limit=1`,
+      {
+        headers: supabaseHeaders(),
+        cache: "no-store",
+        signal: AbortSignal.timeout(5_000),
+      },
+    );
+    if (res.ok) {
+      const rows = (await res.json()) as Array<{ data?: Partial<TrustedClubsConfig>; updated_at?: string }>;
+      if (Array.isArray(rows) && rows.length > 0 && rows[0]?.data) {
+        const clean = sanitizeConfig({
+          ...rows[0].data,
+          updatedAt: rows[0].data.updatedAt || rows[0].updated_at || "",
+        });
+        globalStore.__ksport_trusted_clubs = clean;
+        return clean;
+      }
+    }
+  } catch {
+    // Fallback to local file / memory if Supabase table is unavailable
+  }
+  return readLocalTrustedClubsConfig();
+}
+
+export async function saveTrustedClubsConfig(input: Partial<TrustedClubsConfig>): Promise<TrustedClubsConfig> {
+  const current = await getTrustedClubsConfig();
   const next = sanitizeConfig({
     ...current,
     ...input,
@@ -131,11 +184,26 @@ export function saveTrustedClubsConfig(input: Partial<TrustedClubsConfig>): Trus
   } catch {
     // Read-only environment fallback
   }
+  try {
+    const { url } = getSupabaseConfig();
+    await fetch(`${url}/rest/v1/trusted_clubs_config?on_conflict=id`, {
+      method: "POST",
+      headers: supabaseHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify({
+        id: "default",
+        data: next,
+        updated_at: next.updatedAt,
+      }),
+      signal: AbortSignal.timeout(5_000),
+    });
+  } catch {
+    // Keep local/memory fallback if Supabase write fails
+  }
   return next;
 }
 
-export function addTrustedClub(input: Partial<TrustedClubItem>): TrustedClubItem {
-  const config = getTrustedClubsConfig();
+export async function addTrustedClub(input: Partial<TrustedClubItem>): Promise<TrustedClubItem> {
+  const config = await getTrustedClubsConfig();
   const item = sanitizeItem(
     {
       ...input,
@@ -144,25 +212,25 @@ export function addTrustedClub(input: Partial<TrustedClubItem>): TrustedClubItem
     },
     config.items.length + 1
   );
-  saveTrustedClubsConfig({ items: [...config.items, item] });
+  await saveTrustedClubsConfig({ items: [...config.items, item] });
   return item;
 }
 
-export function updateTrustedClub(id: string, updates: Partial<TrustedClubItem>): TrustedClubItem | null {
-  const config = getTrustedClubsConfig();
+export async function updateTrustedClub(id: string, updates: Partial<TrustedClubItem>): Promise<TrustedClubItem | null> {
+  const config = await getTrustedClubsConfig();
   const index = config.items.findIndex((item) => item.id === id);
   if (index === -1) return null;
   const updated = sanitizeItem({ ...config.items[index], ...updates, id }, config.items[index].order);
   const nextItems = [...config.items];
   nextItems[index] = updated;
-  saveTrustedClubsConfig({ items: nextItems });
+  await saveTrustedClubsConfig({ items: nextItems });
   return updated;
 }
 
-export function deleteTrustedClub(id: string): boolean {
-  const config = getTrustedClubsConfig();
+export async function deleteTrustedClub(id: string): Promise<boolean> {
+  const config = await getTrustedClubsConfig();
   const nextItems = config.items.filter((item) => item.id !== id);
   if (nextItems.length === config.items.length) return false;
-  saveTrustedClubsConfig({ items: nextItems });
+  await saveTrustedClubsConfig({ items: nextItems });
   return true;
 }
