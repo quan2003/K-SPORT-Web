@@ -177,16 +177,20 @@ export async function saveTrustedClubsConfig(input: Partial<TrustedClubsConfig>)
     updatedAt: new Date().toISOString(),
   });
   globalStore.__ksport_trusted_clubs = next;
+  let savedLocally = false;
   try {
     const dir = path.dirname(DATA_FILE);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(DATA_FILE, JSON.stringify(next, null, 2), "utf8");
+    savedLocally = true;
   } catch {
     // Read-only environment fallback
   }
+
+  let supabaseError: string | null = null;
   try {
     const { url } = getSupabaseConfig();
-    await fetch(`${url}/rest/v1/trusted_clubs_config?on_conflict=id`, {
+    const res = await fetch(`${url}/rest/v1/trusted_clubs_config?on_conflict=id`, {
       method: "POST",
       headers: supabaseHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
       body: JSON.stringify({
@@ -196,8 +200,16 @@ export async function saveTrustedClubsConfig(input: Partial<TrustedClubsConfig>)
       }),
       signal: AbortSignal.timeout(5_000),
     });
-  } catch {
-    // Keep local/memory fallback if Supabase write fails
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      supabaseError = `Supabase trả về lỗi ${res.status}${detail ? `: ${detail.slice(0, 120)}` : ""}`;
+    }
+  } catch (err) {
+    supabaseError = err instanceof Error ? err.message : "Không thể kết nối Supabase";
+  }
+
+  if (supabaseError && !savedLocally) {
+    throw new Error(`Chưa lưu được vào Supabase (${supabaseError}). Hãy kiểm tra bảng trusted_clubs_config và quyền RLS.`);
   }
   return next;
 }
