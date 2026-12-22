@@ -16,23 +16,26 @@ export function SplashScreen() {
     if (!root) return;
 
     let removeTimer = 0;
+    let hidden = false;
 
     const hide = () => {
+      if (hidden) return;
+      hidden = true;
       root.classList.add("is-hidden");
       removeTimer = window.setTimeout(() => {
         root.hidden = true;
       }, 600);
     };
 
-    const hideWhenReady = () => {
-      void document.fonts.ready.then(() => window.requestAnimationFrame(hide));
-    };
-
-    if (document.readyState === "complete") hideWhenReady();
-    else window.addEventListener("load", hideWhenReady, { once: true });
+    // Do not wait for window "load" (which blocks on slow/timed-out external images).
+    // Hide as soon as fonts are ready, with a hard 1.2s cap.
+    const safetyTimer = window.setTimeout(hide, 1200);
+    void document.fonts.ready.then(() => {
+      window.requestAnimationFrame(hide);
+    });
 
     return () => {
-      window.removeEventListener("load", hideWhenReady);
+      window.clearTimeout(safetyTimer);
       window.clearTimeout(removeTimer);
     };
   }, []);

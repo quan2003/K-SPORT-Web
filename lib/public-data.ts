@@ -24,7 +24,7 @@ type CollectionPayload<T> = T[] | { items: T[] };
 const apiBaseUrl = process.env.KSPORT_PUBLIC_API_URL?.replace(/\/$/, "");
 const apiToken = process.env.KSPORT_PUBLIC_API_TOKEN;
 // Use a responsive timeout with fallback to prevent UI hanging when the API is cold or offline.
-const requestTimeoutMs = 3_500;
+const requestTimeoutMs = 1_800;
 const countryNames: Record<string, string> = {
   VN: "Việt Nam",
   JP: "Nhật Bản",
@@ -336,7 +336,7 @@ async function fetchCollectionFromNetwork<T>(
       }
     }
 
-    cache.networkDownUntil = Date.now() + 60_000;
+    cache.networkDownUntil = Date.now() + 120_000;
     return null;
   })();
 
@@ -400,7 +400,7 @@ async function fetchRecordFromNetwork<T>(cache: PublicDataCacheState, apiPath: s
       }
     }
 
-    cache.networkDownUntil = Date.now() + 60_000;
+    cache.networkDownUntil = Date.now() + 120_000;
     return null;
   })();
 
