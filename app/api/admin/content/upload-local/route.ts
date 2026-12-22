@@ -57,7 +57,10 @@ export async function POST(request: Request) {
           signal: AbortSignal.timeout(15_000),
         });
         if (putRes.ok) {
-          return NextResponse.json({ fileUrl: sig.fileUrl });
+          const safeUrl = sig.fileUrl
+            .replace(/^http:\/\/admin\.luuquancoder\.id\.vn\//i, "https://admin.luuquancoder.id.vn/")
+            .replace(/^http:\/\/api\.k-sport\.net\//i, "https://api.k-sport.net/");
+          return NextResponse.json({ fileUrl: safeUrl });
         }
       }
     } catch {

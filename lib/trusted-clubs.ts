@@ -57,6 +57,14 @@ export const DEFAULT_TRUSTED_CLUBS_CONFIG: TrustedClubsConfig = {
   updatedAt: "",
 };
 
+function normalizeLogoUrl(raw: unknown): string {
+  const url = String(raw ?? "").trim();
+  if (!url) return "";
+  return url
+    .replace(/^http:\/\/admin\.luuquancoder\.id\.vn\//i, "https://admin.luuquancoder.id.vn/")
+    .replace(/^http:\/\/api\.k-sport\.net\//i, "https://api.k-sport.net/");
+}
+
 function sanitizeItem(raw: Partial<TrustedClubItem>, fallbackOrder = 1): TrustedClubItem {
   const name = String(raw.name ?? "").trim();
   const shortName =
@@ -80,7 +88,7 @@ function sanitizeItem(raw: Partial<TrustedClubItem>, fallbackOrder = 1): Trusted
     shortName: shortName.slice(0, 4),
     type,
     location: String(raw.location ?? "").trim() || "Việt Nam",
-    logo: String(raw.logo ?? "").trim(),
+    logo: normalizeLogoUrl(raw.logo),
     athleteCount: Math.max(0, Math.round(Number(raw.athleteCount ?? 0) || 0)),
     tournamentsUsed: Math.max(0, Math.round(Number(raw.tournamentsUsed ?? 1) || 0)),
     quote: String(raw.quote ?? "").trim(),
