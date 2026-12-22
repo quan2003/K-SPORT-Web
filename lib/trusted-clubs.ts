@@ -61,7 +61,7 @@ function normalizeLogoUrl(raw: unknown): string {
   const url = String(raw ?? "").trim();
   if (!url) return "";
   return url
-    .replace(/^http:\/\/admin\.luuquancoder\.id\.vn\//i, "https://admin.luuquancoder.id.vn/")
+    .replace(/^https?:\/\/admin\.luuquancoder\.id\.vn\//i, "https://api.k-sport.net/")
     .replace(/^http:\/\/api\.k-sport\.net\//i, "https://api.k-sport.net/");
 }
 

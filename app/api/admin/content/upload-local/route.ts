@@ -58,7 +58,7 @@ export async function POST(request: Request) {
         });
         if (putRes.ok) {
           const safeUrl = sig.fileUrl
-            .replace(/^http:\/\/admin\.luuquancoder\.id\.vn\//i, "https://admin.luuquancoder.id.vn/")
+            .replace(/^https?:\/\/admin\.luuquancoder\.id\.vn\//i, "https://api.k-sport.net/")
             .replace(/^http:\/\/api\.k-sport\.net\//i, "https://api.k-sport.net/");
           return NextResponse.json({ fileUrl: safeUrl });
         }
