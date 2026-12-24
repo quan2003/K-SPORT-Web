@@ -50,7 +50,17 @@ function toAbsolutePublicUrl(value?: string) {
   if (!value) return value;
   const trimmed = value.trim();
   // Do not rewrite local static assets or absolute external URLs
-  if (trimmed.startsWith("/images/") || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+  if (trimmed.startsWith("/images/")) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    try {
+      if (new URL(trimmed).hostname.toLowerCase() === "admin.luuquancoder.id.vn") {
+        return undefined;
+      }
+    } catch {
+      return undefined;
+    }
     return trimmed;
   }
   if (!apiBaseUrl) return trimmed;
@@ -619,7 +629,10 @@ export const getNews = async () => {
 
 // Banner content was added after the initial public API rollout.
 export const getBanners = async () => {
-  const list = await getCollection<PublicBanner>("/banners", 60, true);
+  const list = (await getCollection<PublicBanner>("/banners", 60, true)).map((banner) => ({
+    ...banner,
+    image: toAbsolutePublicUrl(banner.image) || "",
+  }));
   if (list.length > 0) return list;
   return [];
 };

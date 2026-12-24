@@ -2,9 +2,20 @@ import { cookies } from "next/headers";
 
 export const ADMIN_TOKEN_COOKIE = "ksport_admin_token";
 
+const RETIRED_ADMIN_HOSTS = new Set(["admin.luuquancoder.id.vn"]);
+
+function isUsableAdminBase(value?: string): value is string {
+  if (!value) return false;
+  try {
+    return !RETIRED_ADMIN_HOSTS.has(new URL(value).hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 function resolveAdminApiBase() {
   const explicit = process.env.KSPORT_ADMIN_API_URL?.replace(/\/$/, "");
-  if (explicit) return explicit;
+  if (isUsableAdminBase(explicit)) return explicit;
   const publicApi = process.env.KSPORT_PUBLIC_API_URL?.replace(/\/$/, "");
   if (publicApi) return publicApi.replace(/\/api\/public$/, "");
   return "https://api.k-sport.net";

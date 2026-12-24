@@ -11,6 +11,30 @@ interface HomeHeroProps {
   banners: PublicBanner[];
 }
 
+function findMatchingEvent(banner: PublicBanner, events: TournamentEvent[]): TournamentEvent | undefined {
+  const titleNorm = banner.title.trim().toLocaleLowerCase("vi");
+  return events.find((event) => {
+    const slugPath = `/events/${event.slug}`;
+    const matchesHref =
+      (banner.primaryHref && banner.primaryHref.includes(slugPath)) ||
+      (banner.secondaryHref && banner.secondaryHref.includes(slugPath));
+    const matchesTitle = event.name.trim().toLocaleLowerCase("vi") === titleNorm;
+    return matchesHref || matchesTitle;
+  });
+}
+
+function resolveBannerEyebrow(rawEyebrow: string, matchedEvent?: TournamentEvent): string {
+  const trimmed = rawEyebrow.trim();
+  if (!matchedEvent) return trimmed || "CỔNG THÔNG TIN K-SPORT";
+
+  const isStatusEyebrow = !trimmed || /sắp diễn ra|đang diễn ra|đã kết thúc/i.test(trimmed);
+  if (!isStatusEyebrow) return trimmed;
+
+  if (matchedEvent.status === "Đã kết thúc") return "GIẢI ĐẤU ĐÃ KẾT THÚC";
+  if (matchedEvent.status === "Đang diễn ra") return "GIẢI ĐẤU ĐANG DIỄN RA";
+  return "GIẢI ĐẤU SẮP DIỄN RA";
+}
+
 export function HomeHero({ events, banners }: HomeHeroProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const activeEvent = events.find((e) => e.status === "Đang diễn ra") || events[0];
@@ -18,16 +42,21 @@ export function HomeHero({ events, banners }: HomeHeroProps) {
   // Banners configured in admin (/admin/banners) directly drive the homepage hero slider
   const bannerList = banners;
 
-  const slides = bannerList.map((b) => ({
-    id: `slide-banner-${b.id}`,
-    eyebrow: b.eyebrow || "CỔNG THÔNG TIN K-SPORT",
-    title: b.title,
-    highlight: "",
-    desc: b.description,
-    image: b.image || "/images/karate-hero.png",
-    primaryCta: { label: b.primaryLabel || "Xem chi tiết", href: b.primaryHref || "/events" },
-    secondaryCta: { label: b.secondaryLabel || "Khám phá", href: b.secondaryHref || "/schedule" },
-  }));
+  const slides = bannerList.map((b) => {
+    const matchedEvent = findMatchingEvent(b, events);
+    const defaultEventHref = matchedEvent ? `/events/${matchedEvent.slug}` : "/events";
+    return {
+      id: `slide-banner-${b.id}`,
+      eyebrow: resolveBannerEyebrow(b.eyebrow, matchedEvent),
+      isEnded: matchedEvent?.status === "Đã kết thúc",
+      title: b.title,
+      highlight: "",
+      desc: b.description,
+      image: b.image || "/images/karate-hero.png",
+      primaryCta: { label: b.primaryLabel || "Xem chi tiết", href: b.primaryHref || defaultEventHref },
+      secondaryCta: { label: b.secondaryLabel || "Khám phá", href: b.secondaryHref || "/schedule" },
+    };
+  });
 
   useEffect(() => {
     if (slides.length <= 1) return;
@@ -62,6 +91,8 @@ export function HomeHero({ events, banners }: HomeHeroProps) {
             ) : (
               <ContentImage
                 src={s.image}
+                fallbackSrc="/images/karate-hero.png"
+                priority={idx === 0}
                 alt=""
                 width={1920}
                 height={1080}
@@ -78,7 +109,7 @@ export function HomeHero({ events, banners }: HomeHeroProps) {
           {/* Eyebrow badge */}
           <div className="ks-hero-badge-wrap">
             <span className="ks-hero-badge">
-              <span className="ks-pulse-dot" />
+              {!current.isEnded && <span className="ks-pulse-dot" />}
               {current.eyebrow}
             </span>
           </div>
@@ -129,8 +160,16 @@ export function HomeHero({ events, banners }: HomeHeroProps) {
           <div className="ks-hero-spotlight">
             <div className="ks-spotlight-card">
               <div className="ks-spotlight-header">
-                <span className="ks-status-tag is-live">
-                  <span className="ks-pulse-dot" />
+                <span
+                  className={`ks-status-tag ${
+                    activeEvent.status === "Đang diễn ra"
+                      ? "is-live"
+                      : activeEvent.status === "Sắp diễn ra"
+                      ? "is-upcoming"
+                      : "is-ended"
+                  }`}
+                >
+                  {activeEvent.status === "Đang diễn ra" && <span className="ks-pulse-dot" />}
                   {activeEvent.status}
                 </span>
                 <span className="ks-spotlight-disc">{activeEvent.discipline}</span>
