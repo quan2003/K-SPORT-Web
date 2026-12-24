@@ -29,6 +29,8 @@ type Plan = {
   duration_days: number;
   max_machines: number;
   is_active: boolean;
+  sort_order?: number;
+  features?: string[] | string;
 };
 
 const initial: Settings = {
@@ -259,7 +261,12 @@ export function PaymentConfigManager() {
   }
 
   async function applyOfficial2027Plans() {
-    const nextPlans = OFFICIAL_PRICING_PLANS_2027.map((item) => ({ ...item }));
+    const nextPlans: Plan[] = OFFICIAL_PRICING_PLANS_2027.map((item) => ({ ...item }));
+    const nextIds = new Set(nextPlans.map((item) => item.id).filter(Boolean));
+    const retiredOldPlans: Plan[] = plans
+      .filter((item) => item.id && !nextIds.has(item.id) && item.license_type !== "addon")
+      .map((item) => ({ ...item, is_active: false }));
+
     setPlans(nextPlans);
     setSaving(true);
     setMessage("");
@@ -267,13 +274,13 @@ export function PaymentConfigManager() {
       const res = await fetch("/api/admin/remote/admin/pricing", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plans: nextPlans }),
+        body: JSON.stringify({ plans: [...nextPlans, ...retiredOldPlans] }),
       });
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(payload.message || "Không thể lưu Bảng giá chính thức 2027 lên máy chủ.");
       }
-      setMessage("Đã nạp và lưu Bảng giá chính thức 2027 lên máy chủ thành công.");
+      setMessage("Đã nạp và lưu Bảng giá chính thức 2027 lên máy chủ thành công (các gói cũ đã được ẩn).");
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -343,7 +350,13 @@ export function PaymentConfigManager() {
         fetch("/api/admin/remote/admin/pricing", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ plans }),
+          body: JSON.stringify({
+            plans: plans.map((plan, index) => ({
+              ...plan,
+              id: plan.id || `plan_${Date.now()}_${index + 1}`,
+              sort_order: plan.sort_order ?? index + 1,
+            })),
+          }),
         }),
         fetch("/api/admin/promotions", {
           method: "PUT",
@@ -638,7 +651,17 @@ export function PaymentConfigManager() {
             onClick={() =>
               setPlans([
                 ...plans,
-                { name: "Gói mới", description: "", price_vnd: 0, license_type: "tournament", duration_days: 30, max_machines: 1, is_active: true },
+                {
+                  id: `plan_${Date.now()}`,
+                  sort_order: plans.length + 1,
+                  name: "Gói mới",
+                  description: "",
+                  price_vnd: 0,
+                  license_type: "tournament",
+                  duration_days: 30,
+                  max_machines: 1,
+                  is_active: true,
+                },
               ])
             }
           >

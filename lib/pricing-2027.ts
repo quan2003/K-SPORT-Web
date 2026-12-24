@@ -124,6 +124,8 @@ export const DISCOUNT_POLICIES_2027: DiscountPolicyOption[] = [
 
 export const OFFICIAL_PRICING_PLANS_2027 = [
   {
+    id: "plan_2027_u150_self",
+    sort_order: 1,
     name: "Dưới 150 VĐV — Tự vận hành",
     description: "Phí phần mềm / giải (dưới 150 VĐV, tự thiết lập & điều hành)",
     price_vnd: 1_500_000,
@@ -133,6 +135,8 @@ export const OFFICIAL_PRICING_PLANS_2027 = [
     is_active: true,
   },
   {
+    id: "plan_2027_u150_onsite",
+    sort_order: 2,
     name: "Dưới 150 VĐV — Hỗ trợ tại sân (1 ngày)",
     description: "Phần mềm + 01 kỹ thuật viên ngày thi đấu đầu tiên",
     price_vnd: 1_900_000,
@@ -142,6 +146,8 @@ export const OFFICIAL_PRICING_PLANS_2027 = [
     is_active: true,
   },
   {
+    id: "plan_2027_150_350_self",
+    sort_order: 3,
     name: "150–350 VĐV — Tự vận hành",
     description: "Phí phần mềm / giải (150–350 VĐV, tự thiết lập & điều hành)",
     price_vnd: 2_000_000,
@@ -151,6 +157,8 @@ export const OFFICIAL_PRICING_PLANS_2027 = [
     is_active: true,
   },
   {
+    id: "plan_2027_150_350_onsite",
+    sort_order: 4,
     name: "150–350 VĐV — Hỗ trợ tại sân (1 ngày)",
     description: "Phần mềm + 01 kỹ thuật viên ngày thi đấu đầu tiên (mức phổ biến)",
     price_vnd: 2_400_000,
@@ -160,6 +168,8 @@ export const OFFICIAL_PRICING_PLANS_2027 = [
     is_active: true,
   },
   {
+    id: "plan_2027_351_499_self",
+    sort_order: 5,
     name: "351–499 VĐV — Tự vận hành",
     description: "Phí phần mềm / giải (351–499 VĐV, tự thiết lập & điều hành)",
     price_vnd: 2_500_000,
@@ -169,6 +179,8 @@ export const OFFICIAL_PRICING_PLANS_2027 = [
     is_active: true,
   },
   {
+    id: "plan_2027_351_499_onsite",
+    sort_order: 6,
     name: "351–499 VĐV — Hỗ trợ tại sân (1 ngày)",
     description: "Phần mềm + 01 kỹ thuật viên ngày thi đấu đầu tiên",
     price_vnd: 2_900_000,
@@ -178,6 +190,8 @@ export const OFFICIAL_PRICING_PLANS_2027 = [
     is_active: true,
   },
   {
+    id: "plan_2027_500_700_self",
+    sort_order: 7,
     name: "500–700 VĐV — Tự vận hành (từ 5.000đ/VĐV)",
     description: "Xác định theo số lượng VĐV thực tế (2.500.000–3.500.000đ)",
     price_vnd: 2_500_000,
@@ -187,6 +201,8 @@ export const OFFICIAL_PRICING_PLANS_2027 = [
     is_active: true,
   },
   {
+    id: "plan_2027_500_700_onsite",
+    sort_order: 8,
     name: "500–700 VĐV — Hỗ trợ tại sân (1 ngày)",
     description: "Phần mềm theo VĐV thực tế + 01 kỹ thuật viên ngày đầu (2.900.000–3.900.000đ)",
     price_vnd: 2_900_000,
