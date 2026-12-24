@@ -568,7 +568,7 @@ export function SiteHeader() {
         )}
 
         {/* OS Selection Download Modal */}
-        <DownloadModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+        <DownloadModal isOpen={modalOpen} onClose={() => setModalOpen(false)} releaseTag={releaseTag} />
 
         {/* Auth Modal (Login / Register / Google) */}
         <AuthModal

@@ -9,6 +9,7 @@ import { SOFTWARE_RELEASE } from "@/lib/software-release";
 interface DownloadModalProps {
   isOpen: boolean;
   onClose: () => void;
+  releaseTag?: string;
 }
 
 const emptySubscribe = () => () => {};
@@ -29,7 +30,7 @@ function detectClientOs(): "windows" | "mac" | "linux" {
   return "windows";
 }
 
-export function DownloadModal({ isOpen, onClose }: DownloadModalProps) {
+export function DownloadModal({ isOpen, onClose, releaseTag = SOFTWARE_RELEASE.tag }: DownloadModalProps) {
   const mounted = useMounted();
   const [detectedOs] = useState<"windows" | "mac" | "linux">(detectClientOs);
   const [selectedOs, setSelectedOs] = useState<"windows" | "mac" | "linux">(detectClientOs);
@@ -75,7 +76,7 @@ export function DownloadModal({ isOpen, onClose }: DownloadModalProps) {
         <div className="ks-modal-head">
           <div className="ks-modal-badge-row">
             <span className="ks-modal-eyebrow">HỆ THỐNG PHÁT HÀNH CHÍNH THỨC K-SPORT</span>
-            <span className="ks-modal-ver-pill">Phiên bản {SOFTWARE_RELEASE.tag} (Mới nhất)</span>
+            <span className="ks-modal-ver-pill">Phiên bản {releaseTag} (Mới nhất)</span>
           </div>
           <h2 id="ks-dl-modal-title" className="ks-modal-title">
             Tải Phần Mềm Quản Lý & Bảng Điểm K-SPORT
