@@ -15,6 +15,7 @@ const ALLOWED_PREFIXES = [
   "cloud-sync/trigger-auto-purge",
   "admin/payment-orders",
   "admin/pricing",
+  "admin/promo-codes",
   "admin/payment-settings",
   "admin/users",
   "license/requests",

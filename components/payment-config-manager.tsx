@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AdminNoticeModal, normalizeAdminNotice } from "@/components/admin/notice-modal";
+import { InvoiceExportModal } from "@/components/admin/invoice-export-modal";
 import { DISCOUNT_POLICIES_2027, OFFICIAL_PRICING_PLANS_2027, formatVnd } from "@/lib/pricing-2027";
 import {
   PROMOTION_PRESETS,
@@ -18,6 +19,17 @@ type Settings = {
   contact_phone: string;
   contact_email: string;
   instructions: string;
+};
+
+type PromoCodeRow = {
+  code: string;
+  description?: string | null;
+  discount_type: "percent" | "fixed";
+  discount_value: number;
+  max_uses?: number | null;
+  used_count?: number;
+  expires_at?: string | null;
+  is_active?: boolean;
 };
 
 type Plan = {
@@ -195,6 +207,16 @@ export function PaymentConfigManager() {
   const [schedule, setSchedule] = useState<PriceScheduleConfig>(DEFAULT_PRICE_SCHEDULE);
   const [savingSchedule, setSavingSchedule] = useState(false);
   const [savingPromo, setSavingPromo] = useState(false);
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+  const [promoCodes, setPromoCodes] = useState<PromoCodeRow[]>([]);
+  const [newPromoCode, setNewPromoCode] = useState({
+    code: "",
+    discountType: "percent" as "percent" | "fixed",
+    discountValue: 10,
+    maxUses: "",
+    description: "",
+  });
+  const [savingVoucher, setSavingVoucher] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -237,8 +259,9 @@ export function PaymentConfigManager() {
       fetch("/api/admin/remote/admin/pricing"),
       fetch("/api/admin/remote/admin/payment-settings"),
       fetch("/api/admin/promotions", { cache: "no-store" }),
+      fetch("/api/admin/remote/admin/promo-codes"),
     ])
-      .then(async ([plansRes, settingsRes, promoRes]) => {
+      .then(async ([plansRes, settingsRes, promoRes, voucherRes]) => {
         if (plansRes.status === "fulfilled" && plansRes.value.ok) {
           const p = await plansRes.value.json();
           setPlans(Array.isArray(p.plans) ? p.plans : []);
@@ -250,6 +273,10 @@ export function PaymentConfigManager() {
         if (promoRes.status === "fulfilled" && promoRes.value.ok) {
           const pr = await promoRes.value.json();
           if (pr?.promotion) setPromotion(pr.promotion as SeasonalPromotionConfig);
+        }
+        if (voucherRes.status === "fulfilled" && voucherRes.value.ok) {
+          const vc = await voucherRes.value.json();
+          if (Array.isArray(vc?.promoCodes)) setPromoCodes(vc.promoCodes as PromoCodeRow[]);
         }
       })
       .catch(() => setMessage("Không tải được cấu hình thanh toán."))
@@ -289,6 +316,54 @@ export function PaymentConfigManager() {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function createVoucher() {
+    const cleanCode = newPromoCode.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    if (!cleanCode) {
+      setMessage("Vui lòng nhập mã giảm giá (chỉ gồm chữ cái không dấu, số, - hoặc _).");
+      return;
+    }
+    setSavingVoucher(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/admin/remote/admin/promo-codes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: cleanCode,
+          discountType: newPromoCode.discountType,
+          discountValue: Number(newPromoCode.discountValue) || 0,
+          maxUses: newPromoCode.maxUses ? Number(newPromoCode.maxUses) : null,
+          description: newPromoCode.description.trim(),
+          isActive: true,
+        }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.message || "Không thể tạo mã giảm giá.");
+      const listRes = await fetch("/api/admin/remote/admin/promo-codes");
+      const listData = await listRes.json().catch(() => ({}));
+      if (Array.isArray(listData?.promoCodes)) setPromoCodes(listData.promoCodes as PromoCodeRow[]);
+      setNewPromoCode({ code: "", discountType: "percent", discountValue: 10, maxUses: "", description: "" });
+      setMessage(`Đã tạo mã giảm giá ${cleanCode} thành công.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Không thể tạo mã giảm giá.");
+    } finally {
+      setSavingVoucher(false);
+    }
+  }
+
+  async function deleteVoucher(code: string) {
+    try {
+      const res = await fetch(`/api/admin/remote/admin/promo-codes/${encodeURIComponent(code)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Không thể xóa mã giảm giá.");
+      setPromoCodes((prev) => prev.filter((item) => item.code !== code));
+      setMessage(`Đã xóa mã giảm giá ${code}.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Không thể xóa mã giảm giá.");
     }
   }
 
@@ -626,9 +701,18 @@ export function PaymentConfigManager() {
       <section className="payment-config-card" style={{ marginTop: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 10 }}>
           <h2 style={{ margin: 0 }}>◈ Chính sách đồng hành &amp; giảm giá 2027</h2>
-          <button type="button" onClick={appendDiscountPolicy2027} style={{ padding: "8px 14px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#f8fafc", fontWeight: 700, cursor: "pointer" }}>
-            Áp dụng ghi chú ưu đãi 2027
-          </button>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={() => setShowInvoiceModal(true)}
+              style={{ padding: "8px 14px", borderRadius: 6, border: "1px solid #dc2626", background: "#dc2626", color: "#ffffff", fontWeight: 700, cursor: "pointer" }}
+            >
+              🧾 Xuất hóa đơn &amp; Tính ưu đãi
+            </button>
+            <button type="button" onClick={appendDiscountPolicy2027} style={{ padding: "8px 14px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#f8fafc", fontWeight: 700, cursor: "pointer" }}>
+              Áp dụng ghi chú ưu đãi 2027
+            </button>
+          </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, fontSize: 13.5 }}>
           {DISCOUNT_POLICIES_2027.filter((p) => p.group !== "Không ưu đãi" && p.group !== "Khác").map((policy) => (
@@ -638,6 +722,116 @@ export function PaymentConfigManager() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="payment-config-card" style={{ marginTop: 16 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 10 }}>
+          <div>
+            <h2 style={{ margin: 0 }}>🎟️ Mã giảm giá (Voucher cho app Desktop)</h2>
+            <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>
+              Khách nhập mã này trong cửa sổ Mua License K-SPORT trên Desktop để tự động trừ tiền trước khi tạo mã QR.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void createVoucher()}
+            disabled={savingVoucher}
+            style={{ padding: "8px 14px", borderRadius: 6, border: 0, background: "#0f172a", color: "#ffffff", fontWeight: 700, cursor: "pointer" }}
+          >
+            {savingVoucher ? "Đang tạo…" : "+ Tạo mã giảm giá"}
+          </button>
+        </div>
+
+        <div className="payment-settings-grid">
+          <label>
+            Mã giảm giá
+            <input
+              value={newPromoCode.code}
+              onChange={(e) => setNewPromoCode({ ...newPromoCode, code: e.target.value.toUpperCase() })}
+              placeholder="VD: KSPORT2027, THANTUONG5"
+            />
+          </label>
+          <label>
+            Kiểu giảm
+            <select
+              value={newPromoCode.discountType}
+              onChange={(e) => setNewPromoCode({ ...newPromoCode, discountType: e.target.value === "fixed" ? "fixed" : "percent" })}
+            >
+              <option value="percent">Giảm theo %</option>
+              <option value="fixed">Giảm số tiền cố định (VNĐ)</option>
+            </select>
+          </label>
+          <label>
+            {newPromoCode.discountType === "percent" ? "Mức giảm (%)" : "Số tiền giảm (VNĐ)"}
+            <input
+              type="number"
+              min={0}
+              max={newPromoCode.discountType === "percent" ? 100 : 50000000}
+              value={newPromoCode.discountValue}
+              onChange={(e) => setNewPromoCode({ ...newPromoCode, discountValue: Number(e.target.value) || 0 })}
+            />
+          </label>
+          <label>
+            Giới hạn lượt dùng (để trống = không giới hạn)
+            <input
+              type="number"
+              min={1}
+              value={newPromoCode.maxUses}
+              onChange={(e) => setNewPromoCode({ ...newPromoCode, maxUses: e.target.value })}
+              placeholder="VD: 1 hoặc 10"
+            />
+          </label>
+          <label>
+            Ghi chú ngắn (VD: Khách thân thiết -10%)
+            <input
+              value={newPromoCode.description}
+              onChange={(e) => setNewPromoCode({ ...newPromoCode, description: e.target.value })}
+              placeholder="Khách hàng thân thiết giải thứ 3"
+            />
+          </label>
+        </div>
+
+        {promoCodes.length > 0 && (
+          <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+            {promoCodes.map((voucher) => (
+              <div
+                key={voucher.code}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  flexWrap: "wrap",
+                  padding: "10px 12px",
+                  borderRadius: 8,
+                  border: "1px solid #e2e8f0",
+                  background: "#f8fafc",
+                  fontSize: 13.5,
+                }}
+              >
+                <div>
+                  <strong style={{ color: "#0f172a", marginRight: 8 }}>{voucher.code}</strong>
+                  <span style={{ color: "#15803d", fontWeight: 700 }}>
+                    {voucher.discount_type === "fixed"
+                      ? `-${formatVnd(voucher.discount_value)}`
+                      : `-${voucher.discount_value}%`}
+                  </span>
+                  {voucher.description ? <span style={{ color: "#475569", marginLeft: 8 }}>• {voucher.description}</span> : null}
+                  <span style={{ color: "#64748b", marginLeft: 8 }}>
+                    (Đã dùng: {voucher.used_count || 0}{voucher.max_uses ? `/${voucher.max_uses}` : ""})
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void deleteVoucher(voucher.code)}
+                  style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #fecaca", background: "#fef2f2", color: "#b91c1c", fontWeight: 600, cursor: "pointer" }}
+                >
+                  Xóa
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <div className="payment-plans-heading">
@@ -719,6 +913,13 @@ export function PaymentConfigManager() {
           ))
         )}
       </div>
+
+      {showInvoiceModal && (
+        <InvoiceExportModal
+          seed={{ customerName: "Khách lẻ", status: "pending" }}
+          onClose={() => setShowInvoiceModal(false)}
+        />
+      )}
 
       <AdminNoticeModal notice={normalizeAdminNotice(message)} onClose={() => setMessage("")} />
     </section>

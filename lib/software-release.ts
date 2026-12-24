@@ -7,9 +7,9 @@ export const SOFTWARE_RELEASE = {
   version: "3.0.16",
   tag: "v3.0.16",
   releaseDate: "24/12/2026",
-  downloadWindows: "/api/download?os=windows",
-  downloadMac: "/api/download?os=mac",
-  downloadLinux: "/api/download?os=linux",
+  downloadWindows: "https://api.k-sport.net/api/download?os=windows",
+  downloadMac: "https://api.k-sport.net/api/download?os=mac",
+  downloadLinux: "https://api.k-sport.net/api/download?os=linux",
   platforms: [
     {
       id: "windows",
@@ -20,7 +20,7 @@ export const SOFTWARE_RELEASE = {
       size: "92 MB",
       osRequirement: "Windows 10 / 11 (64-bit)",
       desc: "Chạy máy chủ thảm đấu, xuất màn hình LED phụ chuẩn tỉ lệ 16:9, điều phối bốc thăm và xuất biên bản thi đấu.",
-      downloadUrl: "/api/download?os=windows",
+      downloadUrl: "https://api.k-sport.net/api/download?os=windows",
       recommended: true,
     },
     {
@@ -32,7 +32,7 @@ export const SOFTWARE_RELEASE = {
       size: "122 MB",
       osRequirement: "macOS 12 Monterey trở lên (Chip M1–M4 & Intel)",
       desc: "Dành cho máy tính MacBook, iMac của ban tổ chức. Kéo thả vào Applications để sử dụng ngay.",
-      downloadUrl: "/api/download?os=mac",
+      downloadUrl: "https://api.k-sport.net/api/download?os=mac",
       recommended: false,
     },
     {
@@ -44,7 +44,7 @@ export const SOFTWARE_RELEASE = {
       size: "131 MB",
       osRequirement: "Ubuntu 20.04+, Debian, Fedora",
       desc: "Chạy trực tiếp dạng standalone không cần cài đặt. Phù hợp cho các hệ thống máy trạm Linux tại nhà thi đấu.",
-      downloadUrl: "/api/download?os=linux",
+      downloadUrl: "https://api.k-sport.net/api/download?os=linux",
       recommended: false,
     },
   ],

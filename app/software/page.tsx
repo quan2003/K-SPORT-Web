@@ -396,7 +396,7 @@ export default async function SoftwarePage({ searchParams }: { searchParams: Pro
                   Tương thích hoàn hảo Windows 10 & 11 (64-bit). Khởi chạy máy chủ thảm đấu, xuất màn hình LED phụ và bảng điểm không dây chuẩn WKF.
                 </p>
                 <a
-                  href="/api/download?os=windows"
+                  href="https://api.k-sport.net/api/download?os=windows"
                   className="ks-dl-action-btn primary"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -426,7 +426,7 @@ export default async function SoftwarePage({ searchParams }: { searchParams: Pro
                   Hỗ trợ MacBook, Mac mini, iMac chạy chip Apple Silicon (M1/M2/M3/M4) và Intel. Kéo thả vào Applications để sử dụng ngay.
                 </p>
                 <a
-                  href="/api/download?os=mac"
+                  href="https://api.k-sport.net/api/download?os=mac"
                   className="ks-dl-action-btn secondary"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -460,7 +460,7 @@ export default async function SoftwarePage({ searchParams }: { searchParams: Pro
                   Gói thực thi độc lập (Standalone) không cần cài đặt cho Ubuntu 20.04+, Debian và các bản phân phối Linux phổ biến.
                 </p>
                 <a
-                  href="/api/download?os=linux"
+                  href="https://api.k-sport.net/api/download?os=linux"
                   className="ks-dl-action-btn secondary"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
