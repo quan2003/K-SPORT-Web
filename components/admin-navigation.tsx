@@ -17,6 +17,7 @@ export function AdminNavigation({ role = "admin" }: { role?: AdminRole | string 
     { label: "Tin tức & Bài viết", href: "/admin/news", icon: "📰" },
     { label: "Giải đấu", href: "/admin/events", icon: "🥋" },
     { label: "Ngân hàng đề WKF Exam", href: "/admin/wkf-exam", icon: "📘", badge: "378 câu" },
+    { label: "Bảo trì & Ra mắt", href: "/admin/maintenance", icon: "🛠️" },
     { label: "Người dùng & Phân quyền", href: "/admin/users", icon: "👥" },
   ];
 
