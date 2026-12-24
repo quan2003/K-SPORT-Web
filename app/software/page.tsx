@@ -398,7 +398,6 @@ export default async function SoftwarePage({ searchParams }: { searchParams: Pro
                 <a
                   href="/api/download?os=windows"
                   className="ks-dl-action-btn primary"
-                  download
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -429,7 +428,6 @@ export default async function SoftwarePage({ searchParams }: { searchParams: Pro
                 <a
                   href="/api/download?os=mac"
                   className="ks-dl-action-btn secondary"
-                  download
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -464,7 +462,6 @@ export default async function SoftwarePage({ searchParams }: { searchParams: Pro
                 <a
                   href="/api/download?os=linux"
                   className="ks-dl-action-btn secondary"
-                  download
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -473,6 +470,70 @@ export default async function SoftwarePage({ searchParams }: { searchParams: Pro
                   </svg>
                   <span>Tải Bản Linux (.AppImage)</span>
                 </a>
+              </div>
+            </div>
+
+            {/* OS Install Guides */}
+            <div
+              style={{
+                marginTop: 20,
+                padding: 20,
+                borderRadius: 12,
+                background: "#f8fafc",
+                border: "1px solid #e2e8f0",
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                gap: 16,
+                fontSize: 14,
+                lineHeight: 1.6,
+                color: "#334155",
+              }}
+            >
+              <div>
+                <strong style={{ display: "block", color: "#0f172a", marginBottom: 4 }}>
+                  Windows (.exe)
+                </strong>
+                Chạy trực tiếp file <code>.exe</code>. Nếu Windows Defender SmartScreen hiện thông báo bảo vệ, chọn{" "}
+                <strong>More info</strong> → <strong>Run anyway</strong> để cài đặt.
+              </div>
+              <div>
+                <strong style={{ display: "block", color: "#0f172a", marginBottom: 4 }}>
+                  macOS (.dmg — Gatekeeper)
+                </strong>
+                Kéo <strong>K-SPORT</strong> vào <strong>Applications</strong>. Nếu macOS báo không mở được hoặc{" "}
+                <em>&ldquo;damaged&rdquo;</em>, mở <strong>Terminal</strong> và chạy:
+                <pre
+                  style={{
+                    margin: "8px 0 0",
+                    padding: "8px 10px",
+                    borderRadius: 6,
+                    background: "#0f172a",
+                    color: "#f8fafc",
+                    fontSize: 12.5,
+                    overflowX: "auto",
+                  }}
+                >
+                  <code>xattr -cr &quot;/Applications/K-SPORT.app&quot;</code>
+                </pre>
+              </div>
+              <div>
+                <strong style={{ display: "block", color: "#0f172a", marginBottom: 4 }}>
+                  Linux (.AppImage)
+                </strong>
+                Mở Terminal tại thư mục chứa file tải về và cấp quyền chạy:
+                <pre
+                  style={{
+                    margin: "8px 0 0",
+                    padding: "8px 10px",
+                    borderRadius: 6,
+                    background: "#0f172a",
+                    color: "#f8fafc",
+                    fontSize: 12.5,
+                    overflowX: "auto",
+                  }}
+                >
+                  <code>chmod +x K-SPORT*.AppImage &amp;&amp; ./K-SPORT*.AppImage</code>
+                </pre>
               </div>
             </div>
 

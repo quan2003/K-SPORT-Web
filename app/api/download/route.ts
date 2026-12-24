@@ -42,7 +42,9 @@ export async function GET(request: NextRequest) {
       if (os === "windows") {
         chosenAsset = assets.find((a) => a.name.toLowerCase().endsWith(".exe"));
       } else if (os === "mac") {
-        chosenAsset = assets.find((a) => a.name.toLowerCase().endsWith(".dmg"));
+        chosenAsset =
+          assets.find((a) => a.name.toLowerCase().endsWith(".dmg")) ||
+          assets.find((a) => a.name.toLowerCase().endsWith(".zip") && /mac|darwin|arm64/i.test(a.name));
       } else if (os === "linux") {
         chosenAsset = assets.find(
           (a) => a.name.toLowerCase().endsWith(".appimage") || a.name.toLowerCase().endsWith(".deb")

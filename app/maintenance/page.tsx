@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getSiteModeConfig } from "@/lib/site-mode";
+import styles from "./maintenance.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -15,151 +16,67 @@ export default function MaintenancePage() {
   const config = getSiteModeConfig();
 
   return (
-    <main
-      id="main-content"
-      style={{
-        minHeight: "100vh",
-        background: "#071121",
-        color: "#f8fafc",
-        display: "grid",
-        placeItems: "center",
-        padding: "32px 20px",
-      }}
-    >
-      <section
-        aria-labelledby="maintenance-title"
-        style={{
-          width: "min(100%, 640px)",
-          background: "#0d1b33",
-          border: "1px solid #1e3358",
-          borderRadius: 16,
-          padding: "40px 32px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 28 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <Image
-              src="/images/logo-header.png"
-              alt="K-SPORT"
-              width={140}
-              height={40}
-              style={{ height: 36, width: "auto", objectFit: "contain" }}
-              priority
-            />
-          </div>
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "6px 12px",
-              borderRadius: 999,
-              background: "#451a03",
-              border: "1px solid #92400e",
-              color: "#fcd34d",
-              fontSize: 13,
-              fontWeight: 700,
-              letterSpacing: "0.04em",
-              textTransform: "uppercase",
-            }}
-          >
+    <main id="main-content" className={styles.page}>
+      <section aria-labelledby="maintenance-title" className={styles.card}>
+        <div className={styles.topbar}>
+          <Image
+            src="/images/logo-header.png"
+            alt="K-SPORT"
+            width={150}
+            height={42}
+            className={styles.logo}
+            priority
+          />
+          <span className={styles.statusPill}>
+            <span className={styles.statusDot} aria-hidden="true" />
             Đang bảo trì hệ thống
           </span>
         </div>
 
-        <h1
-          id="maintenance-title"
-          style={{
-            margin: "0 0 14px",
-            fontFamily: '"Barlow Condensed", Arial, sans-serif',
-            fontSize: "clamp(2rem, 4vw, 2.75rem)",
-            lineHeight: 1.08,
-            fontWeight: 700,
-            color: "#ffffff",
-          }}
-        >
-          {config.maintenanceTitle}
-        </h1>
+        <div className={styles.heroRow}>
+          <div className={styles.iconBadge} aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <g className={styles.gearLarge}>
+                <circle cx="12" cy="12" r="3.2" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </g>
+            </svg>
+          </div>
 
-        <p
-          style={{
-            margin: "0 0 24px",
-            fontSize: 16,
-            lineHeight: 1.65,
-            color: "#cbd5e1",
-          }}
-        >
-          {config.maintenanceMessage}
-        </p>
+          <h1 id="maintenance-title" className={styles.title}>
+            {config.maintenanceTitle}
+          </h1>
+        </div>
+
+        <p className={styles.message}>{config.maintenanceMessage}</p>
 
         {(config.estimatedResume || config.contactHotline) && (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-              gap: 12,
-              padding: 16,
-              background: "#081427",
-              border: "1px solid #1e3358",
-              borderRadius: 10,
-              marginBottom: 28,
-            }}
-          >
+          <div className={styles.metaGrid}>
             {config.estimatedResume && (
               <div>
-                <div style={{ fontSize: 12, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
-                  Dự kiến hoạt động lại
-                </div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: "#f8fafc" }}>{config.estimatedResume}</div>
+                <div className={styles.metaLabel}>Dự kiến hoạt động lại</div>
+                <div className={styles.metaValue}>{config.estimatedResume}</div>
               </div>
             )}
             {config.contactHotline && (
               <div>
-                <div style={{ fontSize: 12, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
-                  Hỗ trợ khẩn cấp (Zalo / Điện thoại)
-                </div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: "#f8fafc" }}>{config.contactHotline}</div>
+                <div className={styles.metaLabel}>Hỗ trợ khẩn cấp (Zalo / Điện thoại)</div>
+                <div className={styles.metaValue}>{config.contactHotline}</div>
               </div>
             )}
           </div>
         )}
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderTop: "1px solid #1e3358", paddingTop: 20 }}>
-          <Link
-            href="/"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              minHeight: 44,
-              padding: "10px 18px",
-              borderRadius: 8,
-              background: "#dc2626",
-              color: "#ffffff",
-              fontWeight: 700,
-              textDecoration: "none",
-            }}
-          >
-            Tải lại trang
-          </Link>
-          <Link
-            href="/login"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              minHeight: 44,
-              padding: "10px 14px",
-              color: "#94a3b8",
-              fontSize: 14,
-              fontWeight: 600,
-              textDecoration: "none",
-            }}
-          >
-            Đăng nhập Quản trị / BTC →
+        <div className={styles.actions}>
+          <Link href="/" className={styles.reloadBtn}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+            <span>Tải lại trang</span>
           </Link>
         </div>
       </section>
     </main>
   );
 }
-

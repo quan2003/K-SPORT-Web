@@ -148,7 +148,6 @@ export function DownloadModal({ isOpen, onClose }: DownloadModalProps) {
                 <a
                   href={p.downloadUrl}
                   className={`ks-os-dl-btn ${p.recommended ? "is-primary" : ""}`}
-                  download
                   onClick={onClose}
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -161,6 +160,62 @@ export function DownloadModal({ isOpen, onClose }: DownloadModalProps) {
               </div>
             );
           })}
+        </div>
+
+        {/* OS Install Guide for selected platform */}
+        <div
+          style={{
+            marginTop: 14,
+            padding: "12px 16px",
+            borderRadius: 10,
+            background: "#f8fafc",
+            border: "1px solid #e2e8f0",
+            fontSize: 13.5,
+            lineHeight: 1.55,
+            color: "#334155",
+          }}
+        >
+          {selectedOs === "windows" && (
+            <div>
+              <strong>Hướng dẫn cài đặt Windows:</strong> Mở file <code>.exe</code> vừa tải. Nếu Windows SmartScreen hiện cảnh báo <em>&ldquo;Windows protected your PC&rdquo;</em>, bấm <strong>More info</strong> (Thông tin thêm) → <strong>Run anyway</strong> (Vẫn chạy).
+            </div>
+          )}
+          {selectedOs === "mac" && (
+            <div>
+              <strong>Hướng dẫn mở trên macOS (tránh lỗi Gatekeeper):</strong> Mở file <code>.dmg</code>, kéo <strong>K-SPORT</strong> vào thư mục <strong>Applications</strong>. Nếu macOS báo <em>&ldquo;damaged&rdquo;</em> hoặc <em>&ldquo;không xác định nhà phát triển&rdquo;</em>, mở ứng dụng <strong>Terminal</strong> và chạy lệnh:
+              <pre
+                style={{
+                  margin: "8px 0 0",
+                  padding: "8px 10px",
+                  borderRadius: 6,
+                  background: "#0f172a",
+                  color: "#f8fafc",
+                  fontSize: 12.5,
+                  overflowX: "auto",
+                }}
+              >
+                <code>xattr -cr &quot;/Applications/K-SPORT.app&quot;</code>
+              </pre>
+            </div>
+          )}
+          {selectedOs === "linux" && (
+            <div>
+              <strong>Hướng dẫn chạy trên Linux (.AppImage):</strong> Mở Terminal tại thư mục vừa tải file và cấp quyền thực thi trước khi mở:
+              <pre
+                style={{
+                  margin: "8px 0 0",
+                  padding: "8px 10px",
+                  borderRadius: 6,
+                  background: "#0f172a",
+                  color: "#f8fafc",
+                  fontSize: 12.5,
+                  overflowX: "auto",
+                }}
+              >
+                <code>chmod +x K-SPORT*.AppImage &amp;&amp; ./K-SPORT*.AppImage</code>
+              </pre>
+            </div>
+          )}
         </div>
 
         {/* Modal Features Bar */}
