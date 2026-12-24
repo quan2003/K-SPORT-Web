@@ -8,6 +8,7 @@ function unavailable(request: NextRequest, os: string) {
   const url = new URL("/software", request.url);
   url.searchParams.set("download", "unavailable");
   url.searchParams.set("os", os);
+  url.hash = "download";
   return NextResponse.redirect(url, 303);
 }
 
@@ -26,29 +27,39 @@ export async function GET(request: NextRequest) {
       headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
     }
 
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=5`, {
       headers,
       next: { revalidate: 300 },
       signal: AbortSignal.timeout(8000),
     });
 
     if (res.ok) {
-      const data = await res.json();
-      const assets: Array<{ id: number; name: string; browser_download_url: string; url: string }> =
-        data.assets || [];
+      type ReleaseAsset = { id: number; name: string; browser_download_url: string; url: string };
+      type ReleaseEntry = { assets?: ReleaseAsset[]; draft?: boolean };
+      const releases = (await res.json()) as ReleaseEntry[];
+      const pickAsset = (assets: ReleaseAsset[]): ReleaseAsset | undefined => {
+        if (os === "windows") {
+          return assets.find((a) => a.name.toLowerCase().endsWith(".exe"));
+        }
+        if (os === "mac") {
+          return (
+            assets.find((a) => a.name.toLowerCase().endsWith(".dmg")) ||
+            assets.find((a) => a.name.toLowerCase().endsWith(".zip") && /mac|darwin|arm64/i.test(a.name))
+          );
+        }
+        if (os === "linux") {
+          return assets.find(
+            (a) => a.name.toLowerCase().endsWith(".appimage") || a.name.toLowerCase().endsWith(".deb")
+          );
+        }
+        return undefined;
+      };
 
-      let chosenAsset: { id: number; name: string; browser_download_url: string; url: string } | undefined;
-
-      if (os === "windows") {
-        chosenAsset = assets.find((a) => a.name.toLowerCase().endsWith(".exe"));
-      } else if (os === "mac") {
-        chosenAsset =
-          assets.find((a) => a.name.toLowerCase().endsWith(".dmg")) ||
-          assets.find((a) => a.name.toLowerCase().endsWith(".zip") && /mac|darwin|arm64/i.test(a.name));
-      } else if (os === "linux") {
-        chosenAsset = assets.find(
-          (a) => a.name.toLowerCase().endsWith(".appimage") || a.name.toLowerCase().endsWith(".deb")
-        );
+      let chosenAsset: ReleaseAsset | undefined;
+      for (const release of releases) {
+        if (release.draft) continue;
+        chosenAsset = pickAsset(release.assets || []);
+        if (chosenAsset) break;
       }
 
       if (chosenAsset) {
