@@ -258,9 +258,31 @@ export function PaymentConfigManager() {
     setPlans((current) => current.map((plan, i) => (i === index ? { ...plan, ...patch } : plan)));
   }
 
-  function applyOfficial2027Plans() {
-    setPlans(OFFICIAL_PRICING_PLANS_2027.map((item) => ({ ...item })));
-    setMessage("Đã nạp danh sách gói theo Bảng giá chính thức 2027. Bấm 'Lưu cấu hình' để lưu lên máy chủ.");
+  async function applyOfficial2027Plans() {
+    const nextPlans = OFFICIAL_PRICING_PLANS_2027.map((item) => ({ ...item }));
+    setPlans(nextPlans);
+    setSaving(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/admin/remote/admin/pricing", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plans: nextPlans }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(payload.message || "Không thể lưu Bảng giá chính thức 2027 lên máy chủ.");
+      }
+      setMessage("Đã nạp và lưu Bảng giá chính thức 2027 lên máy chủ thành công.");
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? `Đã nạp trên giao diện nhưng lưu lên máy chủ thất bại: ${error.message}`
+          : "Đã nạp trên giao diện nhưng không thể lưu lên máy chủ. Hãy kiểm tra lại kết nối và bấm 'Lưu cấu hình'.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   function appendDiscountPolicy2027() {
@@ -608,8 +630,8 @@ export function PaymentConfigManager() {
       <div className="payment-plans-heading">
         <h2>◉ Gói License</h2>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <button type="button" onClick={applyOfficial2027Plans}>
-            ↻ Nạp Bảng giá chính thức 2027
+          <button type="button" onClick={applyOfficial2027Plans} disabled={saving}>
+            {saving ? "Đang nạp & lưu…" : "↻ Nạp Bảng giá chính thức 2027"}
           </button>
           <button
             type="button"
