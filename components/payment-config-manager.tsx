@@ -284,8 +284,8 @@ export function PaymentConfigManager() {
     } catch (error) {
       setMessage(
         error instanceof Error
-          ? `Đã nạp trên giao diện nhưng lưu lên máy chủ thất bại: ${error.message}`
-          : "Đã nạp trên giao diện nhưng không thể lưu lên máy chủ. Hãy kiểm tra lại kết nối và bấm 'Lưu cấu hình'.",
+          ? `Không thể lưu Bảng giá chính thức 2027 lên máy chủ (đã nạp tạm trên giao diện): ${error.message}`
+          : "Không thể lưu Bảng giá chính thức 2027 lên máy chủ. Hãy kiểm tra lại kết nối và bấm 'Lưu cấu hình'.",
       );
     } finally {
       setSaving(false);
