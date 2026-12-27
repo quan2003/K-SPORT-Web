@@ -15,7 +15,31 @@ type BtcTab =
   | "medals"
   | "overview"
   | "club-progress"
-  | "badges";
+  | "badges"
+  | "gcn";
+
+type BtcGcnDoc = {
+  id: number;
+  tournamentId: string;
+  tournamentName: string;
+  categoryId: string;
+  categoryName: string;
+  filename: string;
+  rowCount: number;
+  printed: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+const BTC_GCN_CHANNEL_STORAGE_KEY = "ksport_btc_gcn_channel_id";
+const BTC_GCN_API_BASE = "https://api.k-sport.net";
+
+function normalizeBtcGcnChannelInput(raw: string): string {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  const match = trimmed.match(/(KRC-[A-Za-z0-9_-]{46,196})/);
+  return match ? match[1] : trimmed;
+}
 
 type BadgeRole = "athlete" | "coach";
 type BadgeTemplate = { source: string; width: number; height: number };
@@ -408,6 +432,116 @@ export function AdminBtcDashboard({
   const [medalTypeFilter, setMedalTypeFilter] = useState<"all" | "kata" | "kumite">("all");
   const [medalGenderFilter, setMedalGenderFilter] = useState<"all" | "male" | "female">("all");
   const [medalTally, setMedalTally] = useState<OrganizerMedalTally | null>(null);
+  const [gcnChannelInput, setGcnChannelInput] = useState("");
+  const [gcnChannelId, setGcnChannelId] = useState("");
+  const [gcnDocs, setGcnDocs] = useState<BtcGcnDoc[]>([]);
+  const [gcnLoading, setGcnLoading] = useState(false);
+  const [gcnError, setGcnError] = useState("");
+  const [gcnLastUpdated, setGcnLastUpdated] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(BTC_GCN_CHANNEL_STORAGE_KEY) || "";
+      if (saved) {
+        setGcnChannelId(saved);
+        setGcnChannelInput(saved);
+      }
+    } catch {
+      // ignore storage error
+    }
+  }, []);
+
+  const fetchGcnDocs = async (targetChannel: string, showSpinner = false) => {
+    if (!targetChannel) return;
+    if (showSpinner) setGcnLoading(true);
+    try {
+      const res = await fetch(
+        `${BTC_GCN_API_BASE}/api/cloud-sync/btc-docs?channelId=${encodeURIComponent(targetChannel)}`,
+        { cache: "no-store" }
+      );
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.message || "Không thể tải danh sách file GCN.");
+      }
+      setGcnDocs(Array.isArray(data.docs) ? data.docs : []);
+      setGcnError("");
+      setGcnLastUpdated(new Date().toLocaleTimeString("vi-VN"));
+    } catch (err) {
+      setGcnError(err instanceof Error ? err.message : "Lỗi kết nối Cloud GCN.");
+    } finally {
+      if (showSpinner) setGcnLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!gcnChannelId) return;
+    fetchGcnDocs(gcnChannelId, activeTab === "gcn");
+    const timer = window.setInterval(() => {
+      fetchGcnDocs(gcnChannelId, false);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [gcnChannelId, activeTab]);
+
+  const gcnPendingCount = useMemo(
+    () => gcnDocs.filter((doc) => !doc.printed).length,
+    [gcnDocs]
+  );
+
+  const handleSaveGcnChannel = () => {
+    const normalized = normalizeBtcGcnChannelInput(gcnChannelInput);
+    setGcnChannelInput(normalized);
+    setGcnChannelId(normalized);
+    try {
+      if (normalized) {
+        window.localStorage.setItem(BTC_GCN_CHANNEL_STORAGE_KEY, normalized);
+      } else {
+        window.localStorage.removeItem(BTC_GCN_CHANNEL_STORAGE_KEY);
+      }
+    } catch {
+      // ignore
+    }
+    if (!normalized) {
+      setGcnDocs([]);
+      setGcnError("");
+    }
+  };
+
+  const handleToggleGcnPrinted = async (docId: number, printed: boolean) => {
+    if (!gcnChannelId) return;
+    try {
+      await fetch(`${BTC_GCN_API_BASE}/api/cloud-sync/btc-docs/${docId}/printed`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channelId: gcnChannelId, printed }),
+      });
+      await fetchGcnDocs(gcnChannelId, false);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleDownloadGcnDoc = (docId: number, markPrinted = true) => {
+    if (!gcnChannelId) return;
+    const url = `${BTC_GCN_API_BASE}/api/cloud-sync/btc-docs/${docId}/download?channelId=${encodeURIComponent(gcnChannelId)}`;
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    if (markPrinted) {
+      window.setTimeout(() => {
+        void handleToggleGcnPrinted(docId, true);
+      }, 600);
+    }
+  };
+
+  const handleDownloadAllPendingGcn = () => {
+    const pending = gcnDocs.filter((doc) => !doc.printed);
+    pending.forEach((doc, idx) => {
+      window.setTimeout(() => handleDownloadGcnDoc(doc.id, true), idx * 500);
+    });
+  };
   const [medalTallyKey, setMedalTallyKey] = useState("");
   const [medalSyncState, setMedalSyncState] = useState<{ loading: boolean; error: string | null }>({ loading: true, error: null });
   const [badgeRole, setBadgeRole] = useState<BadgeRole>("athlete");
@@ -1600,6 +1734,15 @@ export function AdminBtcDashboard({
         >
           Tiến độ CLB/đội ({clubProgressTotals.pending})
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "gcn"}
+          className={`btc-tab ${activeTab === "gcn" ? "is-active" : ""}`}
+          onClick={() => setActiveTab("gcn")}
+        >
+          📜 In GCN ({gcnPendingCount})
+        </button>
       </div>
 
       {activeTab === "badges" && (
@@ -2482,6 +2625,149 @@ export function AdminBtcDashboard({
                       <th aria-label="Không áp dụng">—</th>
                     </tr>
                   </tfoot>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === "gcn" && (
+        <div className="btc-tab-content">
+          <div className="btc-section-card">
+            <div className="btc-card-header" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+              <div>
+                <h3>📜 Nhận &amp; In Giấy Chứng Nhận (.docx) Tự Động</h3>
+                <p>
+                  Dán <strong>Mã kênh</strong> (hoặc Link) từ phần mềm K-SPORT Desktop — danh sách file .docx mới hoàn thành sẽ tự cập nhật mỗi 5 giây.
+                  {gcnLastUpdated ? ` (Cập nhật lúc ${gcnLastUpdated})` : ""}
+                </p>
+              </div>
+              {gcnChannelId && (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="btc-btn-primary"
+                    disabled={gcnPendingCount === 0}
+                    onClick={handleDownloadAllPendingGcn}
+                  >
+                    ⬇ Tải tất cả chưa in ({gcnPendingCount})
+                  </button>
+                  <button
+                    type="button"
+                    className="btc-btn-secondary"
+                    onClick={() => fetchGcnDocs(gcnChannelId, true)}
+                  >
+                    ↻ Làm mới
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+              <input
+                type="text"
+                placeholder="Dán mã kênh KRC-BTC-... hoặc link từ K-SPORT Desktop"
+                value={gcnChannelInput}
+                onChange={(e) => setGcnChannelInput(e.target.value)}
+                style={{
+                  flex: 1,
+                  minWidth: 260,
+                  padding: "8px 12px",
+                  borderRadius: 8,
+                  border: "1px solid #cbd5e1",
+                  fontSize: 13,
+                }}
+              />
+              <button
+                type="button"
+                className="btc-btn-primary"
+                onClick={handleSaveGcnChannel}
+              >
+                💾 Lưu &amp; Kết nối
+              </button>
+            </div>
+
+            {gcnError && (
+              <div style={{ padding: "10px 14px", borderRadius: 8, background: "#fef2f2", color: "#b91c1c", marginBottom: 12, fontSize: 13 }}>
+                ⚠️ {gcnError}
+              </div>
+            )}
+
+            {!gcnChannelId ? (
+              <div className="btc-empty-state">
+                Chưa có mã kênh GCN. Hãy mở K-SPORT Desktop → Thống kê → Tự động gửi BTC → Copy Link/Mã kênh rồi dán vào ô phía trên.
+              </div>
+            ) : gcnLoading && gcnDocs.length === 0 ? (
+              <div className="btc-empty-state">Đang tải danh sách file GCN...</div>
+            ) : gcnDocs.length === 0 ? (
+              <div className="btc-empty-state">
+                Chưa có file GCN nào được gửi lên kênh này. Trang sẽ tự cập nhật khi có nội dung mới hoàn thành.
+              </div>
+            ) : (
+              <div className="btc-table-wrap">
+                <table className="btc-table">
+                  <thead>
+                    <tr>
+                      <th>Trạng thái</th>
+                      <th>Nội dung thi đấu</th>
+                      <th>Số VĐV</th>
+                      <th>Thời gian</th>
+                      <th>Tên file</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {gcnDocs.map((doc) => {
+                      const timeStr = new Date(doc.updatedAt).toLocaleTimeString("vi-VN", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      });
+                      return (
+                        <tr key={doc.id} style={{ opacity: doc.printed ? 0.65 : 1 }}>
+                          <td>
+                            <span
+                              style={{
+                                display: "inline-block",
+                                padding: "2px 8px",
+                                borderRadius: 999,
+                                fontSize: 11,
+                                fontWeight: 700,
+                                background: doc.printed ? "#dcfce7" : "#dbeafe",
+                                color: doc.printed ? "#15803d" : "#1d4ed8",
+                              }}
+                            >
+                              {doc.printed ? "Đã in" : "Mới - Chưa in"}
+                            </span>
+                          </td>
+                          <td><strong>{doc.categoryName || doc.filename}</strong></td>
+                          <td>{doc.rowCount}</td>
+                          <td>{timeStr}</td>
+                          <td style={{ fontSize: 12, color: "#475569" }}>{doc.filename}</td>
+                          <td>
+                            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                              <button
+                                type="button"
+                                className="btc-btn-primary"
+                                style={{ padding: "5px 10px", fontSize: 12 }}
+                                onClick={() => handleDownloadGcnDoc(doc.id, true)}
+                              >
+                                ⬇ Tải .docx &amp; Đánh dấu đã in
+                              </button>
+                              <button
+                                type="button"
+                                className="btc-btn-secondary"
+                                style={{ padding: "5px 10px", fontSize: 12 }}
+                                onClick={() => handleToggleGcnPrinted(doc.id, !doc.printed)}
+                              >
+                                {doc.printed ? "Đánh dấu chưa in" : "Đã in"}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
                 </table>
               </div>
             )}
