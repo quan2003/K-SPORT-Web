@@ -2618,28 +2618,48 @@ export function AdminBtcDashboard({
 
       {activeTab === "gcn" && (
         <div className="btc-tab-content">
-          <div className="btc-section-card">
-            <div className="btc-card-header" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-              <div>
-                <h3>📜 Nhận &amp; In Giấy Chứng Nhận (.docx) — {activeEventName}</h3>
-                <p>
-                  Tự động nhận file .docx từ K-SPORT Desktop của giải này mỗi 5 giây và đồng bộ trạng thái <strong>Đã in / Chưa in</strong> giữa các máy BTC.
+          <div className="btc-section-card" style={{ padding: 20 }}>
+            <div className="btc-card-header" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 16 }}>
+              <div style={{ flex: 1, minWidth: 240 }}>
+                <h3 style={{ margin: 0, fontSize: 18, color: "#0f172a" }}>📜 Nhận &amp; In Giấy Chứng Nhận (.docx) — {activeEventName}</h3>
+                <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>
+                  Tự động nhận file .docx từ K-SPORT Desktop mỗi 5 giây và đồng bộ trạng thái <strong>Đã in / Chưa in</strong> giữa các máy BTC.
                   {gcnLastUpdated ? ` (Cập nhật lúc ${gcnLastUpdated})` : ""}
                 </p>
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button
                   type="button"
-                  className="btc-btn-primary"
                   disabled={gcnPendingCount === 0}
                   onClick={handleDownloadAllPendingGcn}
+                  style={{
+                    background: gcnPendingCount === 0 ? "#94a3b8" : "#2563eb",
+                    color: "#ffffff",
+                    border: "none",
+                    borderRadius: 8,
+                    padding: "8px 14px",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: gcnPendingCount === 0 ? "not-allowed" : "pointer",
+                    whiteSpace: "nowrap",
+                  }}
                 >
                   ⬇ Tải tất cả chưa in ({gcnPendingCount})
                 </button>
                 <button
                   type="button"
-                  className="btc-btn-secondary"
                   onClick={() => void fetchGcnDocs(activeEventName, true)}
+                  style={{
+                    background: "#ffffff",
+                    color: "#334155",
+                    border: "1px solid #cbd5e1",
+                    borderRadius: 8,
+                    padding: "8px 14px",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                  }}
                 >
                   ↻ Làm mới
                 </button>
@@ -2648,30 +2668,46 @@ export function AdminBtcDashboard({
 
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  className={gcnFilter === "all" ? "btc-btn-primary" : "btc-btn-secondary"}
-                  style={{ padding: "6px 12px", fontSize: 13 }}
-                  onClick={() => setGcnFilter("all")}
-                >
-                  Tất cả ({gcnDocs.length})
-                </button>
-                <button
-                  type="button"
-                  className={gcnFilter === "pending" ? "btc-btn-primary" : "btc-btn-secondary"}
-                  style={{ padding: "6px 12px", fontSize: 13 }}
-                  onClick={() => setGcnFilter("pending")}
-                >
-                  Chưa in ({gcnPendingCount})
-                </button>
-                <button
-                  type="button"
-                  className={gcnFilter === "printed" ? "btc-btn-primary" : "btc-btn-secondary"}
-                  style={{ padding: "6px 12px", fontSize: 13 }}
-                  onClick={() => setGcnFilter("printed")}
-                >
-                  Đã in ({gcnDocs.length - gcnPendingCount})
-                </button>
+                {[
+                  { key: "all", label: "Tất cả", countVal: gcnDocs.length },
+                  { key: "pending", label: "Chưa in", countVal: gcnPendingCount },
+                  { key: "printed", label: "Đã in", countVal: gcnDocs.length - gcnPendingCount },
+                ].map((tabItem) => {
+                  const isActive = gcnFilter === tabItem.key;
+                  return (
+                    <button
+                      key={tabItem.key}
+                      type="button"
+                      onClick={() => setGcnFilter(tabItem.key as "all" | "pending" | "printed")}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        padding: "7px 13px",
+                        borderRadius: 10,
+                        border: `1px solid ${isActive ? "#3b82f6" : "#e2e8f0"}`,
+                        background: isActive ? "#eff6ff" : "#ffffff",
+                        color: isActive ? "#1d4ed8" : "#475569",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      <span>{tabItem.label}</span>
+                      <span
+                        style={{
+                          padding: "1px 7px",
+                          borderRadius: 999,
+                          fontSize: 11,
+                          background: isActive ? "#dbeafe" : "#f1f5f9",
+                          color: isActive ? "#1d4ed8" : "#334155",
+                        }}
+                      >
+                        {tabItem.countVal}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               <input
                 type="text"
@@ -2679,11 +2715,12 @@ export function AdminBtcDashboard({
                 value={gcnSearch}
                 onChange={(e) => setGcnSearch(e.target.value)}
                 style={{
-                  minWidth: 220,
-                  padding: "7px 12px",
+                  minWidth: 240,
+                  padding: "8px 12px",
                   borderRadius: 8,
                   border: "1px solid #cbd5e1",
                   fontSize: 13,
+                  background: "#ffffff",
                 }}
               />
             </div>
@@ -2701,16 +2738,16 @@ export function AdminBtcDashboard({
                 Chưa có file GCN nào cho giải này. Trang sẽ tự cập nhật khi có nội dung mới hoàn thành trên K-SPORT Desktop.
               </div>
             ) : (
-              <div className="btc-table-wrap">
-                <table className="btc-table">
+              <div style={{ overflowX: "auto", border: "1px solid #e2e8f0", borderRadius: 12, background: "#ffffff" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", minWidth: 780 }}>
                   <thead>
-                    <tr>
-                      <th>TT</th>
-                      <th>Trạng thái</th>
-                      <th>Nội dung thi đấu</th>
-                      <th>Số giấy</th>
-                      <th>Giờ nhận</th>
-                      <th>Thao tác</th>
+                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
+                      <th style={{ width: 46, padding: "10px 12px", textAlign: "left", fontSize: 11, color: "#64748b", textTransform: "uppercase" }}>TT</th>
+                      <th style={{ width: 112, padding: "10px 12px", textAlign: "left", fontSize: 11, color: "#64748b", textTransform: "uppercase" }}>Trạng thái</th>
+                      <th style={{ padding: "10px 12px", textAlign: "left", fontSize: 11, color: "#64748b", textTransform: "uppercase" }}>Nội dung thi đấu</th>
+                      <th style={{ width: 82, padding: "10px 12px", textAlign: "left", fontSize: 11, color: "#64748b", textTransform: "uppercase" }}>Số giấy</th>
+                      <th style={{ width: 72, padding: "10px 12px", textAlign: "left", fontSize: 11, color: "#64748b", textTransform: "uppercase" }}>Giờ</th>
+                      <th style={{ width: 256, padding: "10px 12px", textAlign: "left", fontSize: 11, color: "#64748b", textTransform: "uppercase" }}>Thao tác</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2720,52 +2757,116 @@ export function AdminBtcDashboard({
                         minute: "2-digit",
                       });
                       return (
-                        <tr key={doc.id} style={{ opacity: doc.printed ? 0.68 : 1 }}>
-                          <td>{idx + 1}</td>
-                          <td>
+                        <tr
+                          key={doc.id}
+                          style={{
+                            borderBottom: "1px solid #f1f5f9",
+                            background: doc.printed ? "#fafafa" : "#ffffff",
+                            opacity: doc.printed ? 0.72 : 1,
+                          }}
+                        >
+                          <td style={{ padding: "10px 12px", fontSize: 13 }}>{idx + 1}</td>
+                          <td style={{ padding: "10px 12px" }}>
                             <span
                               style={{
-                                display: "inline-block",
-                                padding: "2px 9px",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 4,
+                                padding: "3px 9px",
                                 borderRadius: 999,
-                                fontSize: 11,
-                                fontWeight: 700,
+                                fontSize: 12,
+                                fontWeight: 600,
+                                whiteSpace: "nowrap",
                                 background: doc.printed ? "#dcfce7" : "#fef3c7",
                                 color: doc.printed ? "#15803d" : "#b45309",
+                                border: `1px solid ${doc.printed ? "#bbf7d0" : "#fde68a"}`,
                               }}
                             >
                               {doc.printed ? "✓ Đã in" : "◷ Chưa in"}
                             </span>
                           </td>
-                          <td>
-                            <div><strong>{doc.categoryName || doc.filename}</strong></div>
-                            <div style={{ fontSize: 11, color: "#64748b" }}>{doc.filename}</div>
+                          <td style={{ padding: "10px 12px", overflow: "hidden" }}>
+                            <div
+                              title={doc.categoryName || doc.filename}
+                              style={{
+                                fontWeight: 600,
+                                fontSize: 13,
+                                color: doc.printed ? "#64748b" : "#0f172a",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {doc.categoryName || doc.filename}
+                            </div>
+                            <div
+                              title={doc.filename}
+                              style={{
+                                fontSize: 11,
+                                color: "#94a3b8",
+                                marginTop: 2,
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {doc.filename}
+                            </div>
                           </td>
-                          <td><strong>{doc.rowCount}</strong> giấy</td>
-                          <td>{timeStr}</td>
-                          <td>
-                            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          <td style={{ padding: "10px 12px", fontSize: 13, whiteSpace: "nowrap" }}>
+                            <strong>{doc.rowCount}</strong> giấy
+                          </td>
+                          <td style={{ padding: "10px 12px", fontSize: 13, whiteSpace: "nowrap" }}>{timeStr}</td>
+                          <td style={{ padding: "10px 12px" }}>
+                            <div style={{ display: "flex", gap: 6, flexWrap: "nowrap" }}>
                               <button
                                 type="button"
-                                className="btc-btn-primary"
-                                style={{ padding: "5px 10px", fontSize: 12 }}
                                 onClick={() => handleDownloadGcnDoc(doc.id, true)}
+                                style={{
+                                  padding: "5px 9px",
+                                  fontSize: 12,
+                                  fontWeight: 600,
+                                  borderRadius: 6,
+                                  border: "none",
+                                  background: "#2563eb",
+                                  color: "#ffffff",
+                                  cursor: "pointer",
+                                  whiteSpace: "nowrap",
+                                }}
                               >
                                 ⬇ Tải &amp; Đã in
                               </button>
                               <button
                                 type="button"
-                                className="btc-btn-secondary"
-                                style={{ padding: "5px 10px", fontSize: 12 }}
                                 onClick={() => handleDownloadGcnDoc(doc.id, false)}
+                                style={{
+                                  padding: "5px 9px",
+                                  fontSize: 12,
+                                  fontWeight: 600,
+                                  borderRadius: 6,
+                                  border: "1px solid #cbd5e1",
+                                  background: "#ffffff",
+                                  color: "#334155",
+                                  cursor: "pointer",
+                                  whiteSpace: "nowrap",
+                                }}
                               >
-                                ⬇ Chỉ tải
+                                ⬇ Tải
                               </button>
                               <button
                                 type="button"
-                                className="btc-btn-secondary"
-                                style={{ padding: "5px 10px", fontSize: 12 }}
                                 onClick={() => handleToggleGcnPrinted(doc.id, !doc.printed)}
+                                style={{
+                                  padding: "5px 9px",
+                                  fontSize: 12,
+                                  fontWeight: 600,
+                                  borderRadius: 6,
+                                  border: doc.printed ? "1px solid #cbd5e1" : "none",
+                                  background: doc.printed ? "#ffffff" : "#16a34a",
+                                  color: doc.printed ? "#334155" : "#ffffff",
+                                  cursor: "pointer",
+                                  whiteSpace: "nowrap",
+                                }}
                               >
                                 {doc.printed ? "↺ Chưa in" : "✓ Đã in"}
                               </button>
